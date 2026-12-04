@@ -70,7 +70,7 @@ namespace ZeroUI.Wpf.Theme
         public static Style FlyoutControlStyle => ZFlyoutStyle;
 
         public static Style? ButtonEditStyle => GetStyleByName("ZeroUI.Wpf.Editors.ButtonEdit");
-        public static Style? PictureEditStyle => GetStyleByName("ZeroUI.Wpf.Editors.PictureEdit");
+        public static Style? PictureEditStyle => GetStyleByName("ZeroUI.Wpf.Media.ZPictureEdit");
         public static Style? IPAddressEditStyle => GetStyleByName("ZeroUI.Wpf.Editors.IPAddressEdit");
         public static Style? RangeSliderStyle => GetStyleByName("ZeroUI.Wpf.Editors.RangeSlider");
         public static Style? TokenEditStyle => GetStyleByName("ZeroUI.Wpf.Editors.TokenEdit");
@@ -129,6 +129,7 @@ namespace ZeroUI.Wpf.Theme
                     xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml""
                     xmlns:edit=""clr-namespace:ZeroUI.Wpf.Editors;assembly=ZeroUI.Wpf.Editors""
                     xmlns:editors=""clr-namespace:ZeroUI.Wpf.Editors;assembly=ZeroUI.Wpf.Editors""
+                    xmlns:media=""clr-namespace:ZeroUI.Wpf.Media;assembly=ZeroUI.Wpf.Media""
                     xmlns:ind=""clr-namespace:ZeroUI.Wpf.Industrial;assembly=ZeroUI.Wpf.Industrial""
                     xmlns:layout=""clr-namespace:ZeroUI.Wpf.Layout;assembly=ZeroUI.Wpf.Common""
                     xmlns:feed=""clr-namespace:ZeroUI.Wpf.Feedback;assembly=ZeroUI.Wpf.Common""
@@ -2342,7 +2343,7 @@ namespace ZeroUI.Wpf.Theme
     </Style>
 
     <!-- 34. PICTUREEDIT STYLE -->
-    <Style TargetType=""{x:Type edit:PictureEdit}"">
+    <Style TargetType=""{x:Type media:ZPictureEdit}"">
         <Setter Property=""SnapsToDevicePixels"" Value=""True"" />
         <Setter Property=""Width"" Value=""64"" />
         <Setter Property=""Height"" Value=""64"" />
@@ -2352,7 +2353,7 @@ namespace ZeroUI.Wpf.Theme
         <Setter Property=""CornerRadius"" Value=""8"" />
         <Setter Property=""Template"">
             <Setter.Value>
-                <ControlTemplate TargetType=""{x:Type edit:PictureEdit}"">
+                <ControlTemplate TargetType=""{x:Type media:ZPictureEdit}"">
                     <Grid>
                         <Border x:Name=""mainBorder""
                                 Background=""{TemplateBinding Background}""

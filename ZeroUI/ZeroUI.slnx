@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ZeroUI.Core/ZeroUI.Core.csproj" />
+    <Project Path="src/ZeroUI.Core.Adapters/ZeroUI.Core.Adapters.csproj" />
     <Project Path="src/ZeroUI.Historian.Sqlite/ZeroUI.Historian.Sqlite.csproj" />
   </Folder>
   <Folder Name="/src/WinForms/">

@@ -10,6 +10,7 @@ using ZeroUI.WinForms.Containers;
 using ZeroUI.WinForms.Data;
 using ZeroUI.WinForms.Editors;
 using ZeroUI.WinForms.Feedback;
+using ZeroUI.WinForms.Media;
 using ZeroUI.WinForms.Navigation;
 using ZeroUI.WinForms.Overlays;
 using ZeroUI.WinForms.Theme;

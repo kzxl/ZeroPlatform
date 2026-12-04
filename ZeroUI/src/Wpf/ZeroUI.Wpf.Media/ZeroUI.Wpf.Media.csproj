@@ -17,13 +17,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\ZeroUI.Core\ZeroUI.Core.csproj" />
     <ProjectReference Include="..\ZeroUI.Wpf.Common\ZeroUI.Wpf.Common.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\..\ZeroGraphics\src\ZeroGraphics.Core\ZeroGraphics.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\ZeroGraphics\src\ZeroGraphics.Imaging\ZeroGraphics.Imaging.csproj" />
-    <ProjectReference Include="..\..\..\..\ZeroGraphics\src\ZeroGraphics.DirectX\ZeroGraphics.DirectX.csproj" />
-    <ProjectReference Include="..\..\..\..\ZeroGraphics\src\ZeroGraphics.Direct2D\ZeroGraphics.Direct2D.csproj" />
     <ProjectReference Include="..\..\..\..\ZeroOcr\src\ZeroOcr.Core\ZeroOcr.Core.csproj" />
   </ItemGroup>
 </Project>

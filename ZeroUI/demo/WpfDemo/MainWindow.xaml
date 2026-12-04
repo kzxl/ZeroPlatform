@@ -25,7 +25,7 @@
         xmlns:life="clr-namespace:ZeroUI.Wpf.LifeSciences;assembly=ZeroUI.Wpf.Industrial"
         xmlns:log="clr-namespace:ZeroUI.Wpf.Logistics;assembly=ZeroUI.Wpf.Industrial"
         xmlns:net="clr-namespace:ZeroUI.Wpf.Network;assembly=ZeroUI.Wpf.Industrial"
-        xmlns:rend="clr-namespace:ZeroUI.Wpf.Rendering;assembly=ZeroUI.Wpf.Common"
+        xmlns:rend="clr-namespace:ZeroUI.Wpf.Rendering;assembly=ZeroUI.Wpf.Industrial"
         xmlns:opt="clr-namespace:ZeroUI.Wpf.Rendering.Optimizer;assembly=ZeroUI.Wpf.Common"
         xmlns:btn="clr-namespace:ZeroUI.Wpf.Editors;assembly=ZeroUI.Wpf.Common"
         xmlns:dataedit="clr-namespace:ZeroUI.Wpf.Editors;assembly=ZeroUI.Wpf.Data"
@@ -34,6 +34,7 @@
         xmlns:input="clr-namespace:ZeroUI.Wpf.Input;assembly=ZeroUI.Wpf.Common"
         xmlns:chat="clr-namespace:ZeroUI.Wpf.Documents;assembly=ZeroUI.Wpf.Documents"
         xmlns:ocr="clr-namespace:ZeroUI.Wpf.Media;assembly=ZeroUI.Wpf.Media"
+        xmlns:media="clr-namespace:ZeroUI.Wpf.Media;assembly=ZeroUI.Wpf.Media"
         Title="ZeroUI ⚡ High-Performance Enterprise Desktop Suite (WPF)" Height="920" Width="1440"
         WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI">
@@ -1844,13 +1845,13 @@
 
                                                 <TextBlock Text="Round Avatar with Fallback &amp; Status:" FontSize="11" Foreground="{DynamicResource ZeroUI.TextSecondary}" Margin="0,0,0,6" />
                                                 <WrapPanel Margin="0,0,0,12">
-                                                    <edit:PictureEdit Width="54" Height="54" IsCircle="True" FallbackText="JD" Status="Online" ToolTip="Operator: John Doe (Online)" Margin="0,0,12,0" />
-                                                    <edit:PictureEdit Width="54" Height="54" IsCircle="True" FallbackText="MK" Status="Busy" ToolTip="Lead Engineer: Mary King (Busy)" Margin="0,0,12,0" />
-                                                    <edit:PictureEdit Width="54" Height="54" IsCircle="True" FallbackText="AI" Status="Offline" ToolTip="Autonomous Agent (Offline)" Margin="0,0,12,0" />
+                                                    <media:ZPictureEdit Width="54" Height="54" IsCircle="True" FallbackText="JD" Status="Online" ToolTip="Operator: John Doe (Online)" Margin="0,0,12,0" />
+                                                    <media:ZPictureEdit Width="54" Height="54" IsCircle="True" FallbackText="MK" Status="Busy" ToolTip="Lead Engineer: Mary King (Busy)" Margin="0,0,12,0" />
+                                                    <media:ZPictureEdit Width="54" Height="54" IsCircle="True" FallbackText="AI" Status="Offline" ToolTip="Autonomous Agent (Offline)" Margin="0,0,12,0" />
                                                 </WrapPanel>
 
                                                 <TextBlock Text="Asset Inspection Lightbox Frame:" FontSize="11" Foreground="{DynamicResource ZeroUI.TextSecondary}" Margin="0,0,0,4" />
-                                                <edit:PictureEdit Width="160" Height="80" ScaleMode="Zoom" EnableZoomPreview="True" AllowDrop="True" Status="Away" ToolTip="Click to zoom in Lightbox" HorizontalAlignment="Left" />
+                                                <media:ZPictureEdit Width="160" Height="80" ScaleMode="Zoom" EnableZoomPreview="True" AllowDrop="True" Status="Away" ToolTip="Click to zoom in Lightbox" HorizontalAlignment="Left" />
                                             </StackPanel>
                                         </Border>
 

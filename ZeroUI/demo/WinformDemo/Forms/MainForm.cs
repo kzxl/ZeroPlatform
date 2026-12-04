@@ -33,6 +33,7 @@ using ZeroUI.Core.Pivot;
 using ZeroUI.WinForms.PivotGrid;
 using ZeroUI.WinForms.Industrial;
 using ZeroUI.WinForms.Layout;
+using ZeroUI.WinForms.Media;
 using ZeroUI.WinForms.Navigation;
 using ZeroUI.WinForms.Overlays;
 using ZeroUI.WinForms.Reporting;

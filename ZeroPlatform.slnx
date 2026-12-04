@@ -180,6 +180,7 @@
   </Folder>
   <Folder Name="/05_L5_PresentationAndOrchestration/ZeroUI/">
     <Project Path="ZeroUI/src/ZeroUI.Core/ZeroUI.Core.csproj" />
+    <Project Path="ZeroUI/src/ZeroUI.Core.Adapters/ZeroUI.Core.Adapters.csproj" />
     <Project Path="ZeroUI/src/WinForms/ZeroUI.WinForms/ZeroUI.WinForms.csproj" />
     <Project Path="ZeroUI/src/Wpf/ZeroUI.Wpf/ZeroUI.Wpf.csproj" />
     <Project Path="ZeroUI/demo/WinformDemo/WinformDemo.csproj" />
