@@ -16,12 +16,12 @@ Ultra-high-performance WPF industrial UI suite with zero-allocation virtual big 
 ## 🌟 Key Features
 
 ### ⚡ Direct3D 11 GPU Bridge & Automatic Render Optimizer
-* **Native D3D11 Shared Texture Bridge (`ZeroD3D11Bridge`, `ZeroD3DCanvas`):** Direct DXGI zero-copy texture sharing with WPF `D3DImage`, independent GPU rendering loop (60/120/144 FPS), and interactive cursor wave modulation.
+* **Native D3D11 Shared Texture Bridge (`ZeroD3D11Bridge`, `ZD3DCanvas` via `ZeroUI.Wpf.Industrial`):** Direct DXGI zero-copy texture sharing with WPF `D3DImage`, independent GPU rendering loop (60/120/144 FPS), and interactive cursor wave modulation (namespace `ZeroUI.Wpf.Rendering`).
 * **Universal Attached Properties (`opt:RenderOptimizer.*`):** Attach live GPU SDF box shadows, blurs, and neon bloom effects to ANY standard WPF control (`Button`, `TextBox`, `Border`) via `opt:RenderOptimizer.Elevation`, `BlurRadius`, `GlowIntensity`, `GlowColor`, `RoutingMode`.
 * **Smart Card Container (`OptimizedCard` / `ZeroOptimizedCard`):** Automated cost-based rendering routing (CPU ClearType foreground + GPU SDF shadow backdrop) with dynamic adaptive throttling (recovers 60 FPS under heavy load).
 * **Real-Time Diagnostic HUD (`ZeroRenderOptimizerHUD`):** Glassmorphic heads-up display overlay showing live FPS, 16.6ms budget compliance, GPU hardware tier, dedicated VRAM, and 9-slice atlas hit rates.
 
-### 🎨 Creative & Media Controls Suite (`ZeroUI.Wpf.Editors`)
+### 🎨 Creative & Media Controls Suite (`ZeroUI.Wpf.Media`)
 * **Color & Tone Grading:** `CurveEditor` (monotone cubic spline per-channel RGB curve editor), `ColorWheelEdit` (360° Hue/Saturation color grading wheel), `HistogramScopeControl` (real-time RGB parade and 5-zone parametric tonal slider).
 * **Inspection & Canvas Tools:** `CompareViewerControl` (Split-Curtain, Side-by-Side, and Fade-Blend inspection viewer), `CropBoxControl` (8-point bounding box with Rule of Thirds/Golden Ratio), `MaskGizmoOverlay` (linear/radial gradient masks with rotation handles), `MiniMapNavigator` (pan/zoom 2D overview canvas).
 * **Asset Browser & Metadata:** `ThumbnailGridControl` (virtual light table browser with rating stars, color label flags, and pick badges), `FilmstripScrollerControl` (horizontal filmstrip carousel), `DominantPaletteControl` (harmonic color swatches and contrast analysis), `ExifTelemetryCard` (camera exposure HUD).

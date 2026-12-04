@@ -138,7 +138,7 @@ All editors implement `IZeroEditor` and integrate with `ZeroDataBinder` for auto
 
 ## 5. Media & Creative Image Controls Suite (`ZeroUI.WinForms.Media` / `ZeroUI.Wpf.Media`)
 
-All creative photo studio, inspection, color grading, and media controls reside cleanly in dedicated Media subsystems (`ZeroUI.WinForms.Media` and `ZeroUI.Wpf.Media`). Complete backward compatibility across 5 release cycles is guaranteed via forwarding shims in `ZeroUI.WinForms.Editors` and `ZeroUI.Wpf.Editors`.
+All creative photo studio, inspection, color grading, and media controls reside cleanly in dedicated Media subsystems (`ZeroUI.WinForms.Media` and `ZeroUI.Wpf.Media`). Reference these packages and namespaces directly — legacy `[Obsolete]` forwarding shims in `ZeroUI.WinForms.Editors` and `ZeroUI.Wpf.Editors` were removed to keep `Editors`, `Data`, and `Documents` decoupled from `Media` and `ZeroOcr.Core`.
 
 ### Core Interactive Image Viewers & Picture Editors
 * **`ZImageViewer`** *(WinForms & WPF - Aliases: `ImageViewerControl`, `ZeroImageViewer`)*:
