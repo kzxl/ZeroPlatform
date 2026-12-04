@@ -12,6 +12,10 @@
     <PackageProjectUrl>https://github.com/kzxl/ZeroUI</PackageProjectUrl>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.ValueTuple" Version="4.5.0" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\ZeroGraphics.Core\ZeroGraphics.Core.csproj" />
     <ProjectReference Include="..\ZeroGraphics.DirectX\ZeroGraphics.DirectX.csproj" />

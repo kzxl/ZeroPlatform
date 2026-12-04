@@ -14,7 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\ZeroPipeline.Core\ZeroPipeline.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroOcr\src\ZeroOcr.Core\ZeroOcr.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroPrimitives\src\ZeroPrimitives.Core\ZeroPrimitives.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroGraphics\src\ZeroGraphics.Core\ZeroGraphics.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroGraphics\src\ZeroGraphics.Imaging\ZeroGraphics.Imaging.csproj" />
     <ProjectReference Include="..\..\..\ZeroGraphics\src\ZeroGraphics.Vision\ZeroGraphics.Vision.csproj" />

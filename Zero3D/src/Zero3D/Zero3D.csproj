@@ -10,7 +10,4 @@
     <PackageTags>3d;graphics;scenegraph;rasterizer;zbuffer;pointcloud;ply;gltf;obj;stl;cad;mesh;simulation</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\ZeroPrimitives\src\ZeroPrimitives.Core\ZeroPrimitives.Core.csproj" />
-  </ItemGroup>
 </Project>

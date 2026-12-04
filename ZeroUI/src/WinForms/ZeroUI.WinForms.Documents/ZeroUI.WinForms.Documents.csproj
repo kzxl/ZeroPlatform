@@ -20,8 +20,4 @@
     <ProjectReference Include="..\ZeroUI.WinForms.Data\ZeroUI.WinForms.Data.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\..\ZeroGraphics\src\ZeroGraphics.Core\ZeroGraphics.Core.csproj" />
-  </ItemGroup>
-
 </Project>

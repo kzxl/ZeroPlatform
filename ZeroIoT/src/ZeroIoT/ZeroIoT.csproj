@@ -18,7 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\ZeroPrimitives\src\ZeroPrimitives.Core\ZeroPrimitives.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroData\src\ZeroData.Core\ZeroData.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroStorage\src\ZeroStorage.Core\ZeroStorage.Core.csproj" />
   </ItemGroup>

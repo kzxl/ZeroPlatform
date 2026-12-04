@@ -23,9 +23,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Zero3D\src\Zero3D\Zero3D.csproj" />
-    <ProjectReference Include="..\..\..\ZeroPrimitives\src\ZeroPrimitives.Core\ZeroPrimitives.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroData\src\ZeroData.Core\ZeroData.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroGraphics\src\ZeroGraphics.Core\ZeroGraphics.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroMotion\src\ZeroMotion.Core\ZeroMotion.Core.csproj" />
   </ItemGroup>
 </Project>

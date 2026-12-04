@@ -20,14 +20,11 @@
 
     <ProjectReference Include="..\..\..\ZeroPrompt\src\ZeroPrompt.Core\ZeroPrompt.Core.csproj" />
     
-    <ProjectReference Include="..\..\..\ZeroPrimitives\src\ZeroPrimitives.Core\ZeroPrimitives.Core.csproj" />
     
-    <ProjectReference Include="..\..\..\ZeroConcurrency\src\ZeroConcurrency\ZeroConcurrency.csproj" />
     
     <ProjectReference Include="..\..\..\ZeroData\src\ZeroData.Core\ZeroData.Core.csproj" />
     
     <ProjectReference Include="..\..\..\ZeroData\src\ZeroData.Sql\ZeroData.Sql.csproj" />
     
-    <ProjectReference Include="..\..\..\ZeroVector\src\ZeroVector.Core\ZeroVector.Core.csproj" />
       </ItemGroup>
 </Project>

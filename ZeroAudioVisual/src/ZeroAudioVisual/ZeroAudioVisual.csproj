@@ -19,10 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\ZeroPrimitives\src\ZeroPrimitives.Core\ZeroPrimitives.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroData\src\ZeroData.Core\ZeroData.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroSignal\src\ZeroSignal.Core\ZeroSignal.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroAudio\src\ZeroAudio.Core\ZeroAudio.Core.csproj" />
-    <ProjectReference Include="..\..\..\ZeroVideo\src\ZeroVideo\ZeroVideo.csproj" />
   </ItemGroup>
 </Project>

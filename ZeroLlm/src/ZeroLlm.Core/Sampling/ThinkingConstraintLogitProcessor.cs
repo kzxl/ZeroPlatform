@@ -104,7 +104,7 @@ namespace ZeroLlm.Core.Sampling
             {
                 _promptTokensCount = pastTokens.Length;
                 _tokensSeen = pastTokens.Length;
-                if (pastTokens.Length > 0 && pastTokens[^1] == _thoughtTokenId)
+                if (pastTokens.Length > 0 && pastTokens[pastTokens.Length - 1] == _thoughtTokenId)
                 {
                     _state = ThinkingState.InsideThought;
                     _thoughtStartPos = pastTokens.Length - 1;
@@ -112,7 +112,7 @@ namespace ZeroLlm.Core.Sampling
             }
 
             int generatedCount = pastTokens.Length - _promptTokensCount;
-            int lastToken = (pastTokens.Length > 0) ? pastTokens[^1] : -1;
+            int lastToken = (pastTokens.Length > 0) ? pastTokens[pastTokens.Length - 1] : -1;
 
             // Track state transitions based on last token observed
             UpdateState(lastToken, generatedCount);
