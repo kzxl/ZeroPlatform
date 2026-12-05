@@ -31,6 +31,13 @@ namespace ZeroPlatform.Concurrency
         public bool IsDisposed => Volatile.Read(ref _disposed) != 0;
 
         /// <summary>
+        /// Raised on the worker thread when a work item submitted via <see cref="Post(Action)"/> or
+        /// <see cref="Post{TState}(Action{TState}, TState)"/> throws. Without a subscriber the exception is
+        /// written to <see cref="System.Diagnostics.Trace"/> so failures are never fully silent.
+        /// </summary>
+        public event Action<Exception>? WorkItemFaulted;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ZeroWorkStealingPool"/> class.
         /// </summary>
         /// <param name="workerCount">Number of dedicated worker threads (defaults to logical processor count).</param>
@@ -294,15 +301,35 @@ namespace ZeroPlatform.Concurrency
             }
         }
 
-        private static void ExecuteActionSafely(Action action)
+        private void ExecuteActionSafely(Action action)
         {
             try
             {
                 action();
             }
-            catch
+            catch (Exception ex)
             {
-                // Isolate unhandled exceptions from crashing the worker thread
+                // Isolate the worker thread from the failure, but never discard the exception silently.
+                ReportFault(ex);
+            }
+        }
+
+        private void ReportFault(Exception ex)
+        {
+            var handler = WorkItemFaulted;
+            if (handler == null)
+            {
+                System.Diagnostics.Trace.TraceError("[ZeroWorkStealingPool] Unobserved work item exception: " + ex);
+                return;
+            }
+
+            try
+            {
+                handler(ex);
+            }
+            catch (Exception handlerEx)
+            {
+                System.Diagnostics.Trace.TraceError("[ZeroWorkStealingPool] WorkItemFaulted handler threw: " + handlerEx);
             }
         }
 

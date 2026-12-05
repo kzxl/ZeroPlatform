@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,13 +7,78 @@ using System.Threading.Tasks;
 namespace ZeroPlatform.Concurrency
 {
     /// <summary>
+    /// Shared waiter-queue helpers for the async events. Invariant: every queued promise is pending; a cancelled
+    /// promise is removed from the queue (under the owner's lock) before it is faulted, so a recycled pooled
+    /// promise can never be completed by a later <c>Set</c>.
+    /// </summary>
+    internal static class AsyncEventWaiters
+    {
+        internal static ValueTask Enqueue(object owner, object syncLock, Queue<ZeroPromise> waiters,
+            CancellationToken cancellationToken, Action<object?> cancelCallback)
+        {
+            var promise = ZeroPromisePool.Rent();
+            waiters.Enqueue(promise);
+
+            if (cancellationToken.CanBeCanceled)
+            {
+                // Caller holds syncLock: the promise cannot complete before its registration is stored.
+                promise.Owner = owner;
+#if NET8_0_OR_GREATER
+                promise.Registration = cancellationToken.UnsafeRegister(cancelCallback, promise);
+#else
+                promise.Registration = cancellationToken.Register(cancelCallback, promise);
+#endif
+            }
+
+            return promise.Task;
+        }
+
+        internal static void Cancel(object syncLock, Queue<ZeroPromise> waiters, ZeroPromise promise)
+        {
+            lock (syncLock)
+            {
+                if (Remove(waiters, promise))
+                {
+                    promise.TrySetException(new OperationCanceledException());
+                }
+            }
+        }
+
+        private static bool Remove(Queue<ZeroPromise> queue, ZeroPromise target)
+        {
+            bool found = false;
+            int count = queue.Count;
+            for (int i = 0; i < count; i++)
+            {
+                var waiter = queue.Dequeue();
+                if (!found && ReferenceEquals(waiter, target))
+                {
+                    found = true;
+                    continue;
+                }
+                queue.Enqueue(waiter);
+            }
+            return found;
+        }
+    }
+
+    /// <summary>
     /// Represents a zero-allocation, awaitable asynchronous manual-reset event.
     /// Once set, all current and future awaiters complete immediately until <see cref="Reset"/> is called.
     /// </summary>
     public sealed class AsyncManualResetEvent
     {
+        private static readonly Action<object?> s_cancel = static s =>
+        {
+            var p = (ZeroPromise)s!;
+            if (p.Owner is AsyncManualResetEvent ev)
+            {
+                AsyncEventWaiters.Cancel(ev._syncLock, ev._waiters, p);
+            }
+        };
+
         private readonly object _syncLock = new();
-        private readonly ConcurrentQueue<ZeroPromise> _waiters = new();
+        private readonly Queue<ZeroPromise> _waiters = new();
         private int _state; // 1 = signaled, 0 = unsignaled
 
         /// <summary>
@@ -48,19 +113,7 @@ namespace ZeroPlatform.Concurrency
                 if (Volatile.Read(ref _state) == 1)
                     return default;
 
-                var promise = ZeroPromisePool.Rent();
-                _waiters.Enqueue(promise);
-
-                if (cancellationToken.CanBeCanceled)
-                {
-                    cancellationToken.Register(static s =>
-                    {
-                        var p = (ZeroPromise)s!;
-                        p.TrySetException(new OperationCanceledException());
-                    }, promise);
-                }
-
-                return promise.Task;
+                return AsyncEventWaiters.Enqueue(this, _syncLock, _waiters, cancellationToken, s_cancel);
             }
         }
 
@@ -74,9 +127,9 @@ namespace ZeroPlatform.Concurrency
 
             lock (_syncLock)
             {
-                while (_waiters.TryDequeue(out var promise))
+                while (_waiters.Count > 0)
                 {
-                    promise.TrySetResult();
+                    _waiters.Dequeue().TrySetResult();
                 }
             }
         }
@@ -96,8 +149,17 @@ namespace ZeroPlatform.Concurrency
     /// </summary>
     public sealed class AsyncAutoResetEvent
     {
+        private static readonly Action<object?> s_cancel = static s =>
+        {
+            var p = (ZeroPromise)s!;
+            if (p.Owner is AsyncAutoResetEvent ev)
+            {
+                AsyncEventWaiters.Cancel(ev._syncLock, ev._waiters, p);
+            }
+        };
+
         private readonly object _syncLock = new();
-        private readonly ConcurrentQueue<ZeroPromise> _waiters = new();
+        private readonly Queue<ZeroPromise> _waiters = new();
         private int _state; // 1 = signaled, 0 = unsignaled
 
         /// <summary>
@@ -132,19 +194,7 @@ namespace ZeroPlatform.Concurrency
                     return default;
                 }
 
-                var promise = ZeroPromisePool.Rent();
-                _waiters.Enqueue(promise);
-
-                if (cancellationToken.CanBeCanceled)
-                {
-                    cancellationToken.Register(static s =>
-                    {
-                        var p = (ZeroPromise)s!;
-                        p.TrySetException(new OperationCanceledException());
-                    }, promise);
-                }
-
-                return promise.Task;
+                return AsyncEventWaiters.Enqueue(this, _syncLock, _waiters, cancellationToken, s_cancel);
             }
         }
 
@@ -156,9 +206,9 @@ namespace ZeroPlatform.Concurrency
         {
             lock (_syncLock)
             {
-                while (_waiters.TryDequeue(out var promise))
+                while (_waiters.Count > 0)
                 {
-                    if (promise.TrySetResult())
+                    if (_waiters.Dequeue().TrySetResult())
                     {
                         return; // Unblocked one waiter, keep state at 0
                     }

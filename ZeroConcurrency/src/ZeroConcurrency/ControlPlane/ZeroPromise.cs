@@ -100,6 +100,12 @@ namespace ZeroPlatform.Concurrency
         public CancellationTokenRegistration Registration;
 
         /// <summary>
+        /// Owner that queued this promise (channel or event). Used by cancellation callbacks to remove the promise
+        /// from the owner's waiting queue before faulting it, so a recycled promise is never reachable from a queue.
+        /// </summary>
+        internal object? Owner;
+
+        /// <summary>
         /// Retrieves the result and recycles the instance back to the object pool.
         /// </summary>
         public T GetResult(short token)
@@ -112,6 +118,7 @@ namespace ZeroPlatform.Concurrency
             {
                 Registration.Dispose();
                 Registration = default;
+                Owner = null;
                 _completedState = 0;
                 _core.Reset();
                 _returnToPool?.Invoke(this);
@@ -211,6 +218,12 @@ namespace ZeroPlatform.Concurrency
         public CancellationTokenRegistration Registration;
 
         /// <summary>
+        /// Owner that queued this promise (channel or event). Used by cancellation callbacks to remove the promise
+        /// from the owner's waiting queue before faulting it, so a recycled promise is never reachable from a queue.
+        /// </summary>
+        internal object? Owner;
+
+        /// <summary>
         /// Retrieves the result and recycles the instance back to the object pool.
         /// </summary>
         public void GetResult(short token)
@@ -223,6 +236,7 @@ namespace ZeroPlatform.Concurrency
             {
                 Registration.Dispose();
                 Registration = default;
+                Owner = null;
                 _completedState = 0;
                 _core.Reset();
                 _returnToPool?.Invoke(this);
