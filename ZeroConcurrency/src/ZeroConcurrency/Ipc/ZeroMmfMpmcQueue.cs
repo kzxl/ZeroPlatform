@@ -41,8 +41,11 @@ namespace ZeroConcurrency.Ipc
             // Offset 128: Dequeue cache-line padding (64 bytes aligned)
             [FieldOffset(128)] public long DequeuePos;
 
-            // Offset 192: Reserved for future metrics or flags
-            [FieldOffset(192)] public long Reserved0;
+            // Offset 192: Recovery & liveness metadata (fits inside 256-byte header)
+            [FieldOffset(192)] public long LastProgressUtcTicks;
+            [FieldOffset(200)] public long RecoveredSlotCount;
+            [FieldOffset(208)] public int RecoveryLock;
+            [FieldOffset(212)] public int HeaderFlags;
         }
 
         [StructLayout(LayoutKind.Explicit, Size = 16)]
@@ -126,6 +129,18 @@ namespace ZeroConcurrency.Ipc
             {
                 ThrowIfDisposed();
                 return Volatile.Read(ref _header->DequeuePos) >= Volatile.Read(ref _header->EnqueuePos);
+            }
+        }
+
+        /// <summary>
+        /// Gets the cumulative number of abandoned slots reclaimed by crash recovery.
+        /// </summary>
+        public long RecoveredSlotCount
+        {
+            get
+            {
+                ThrowIfDisposed();
+                return Volatile.Read(ref _header->RecoveredSlotCount);
             }
         }
 
@@ -272,6 +287,10 @@ namespace ZeroConcurrency.Ipc
                     _header->TotalFileSize = totalBytes;
                     Volatile.Write(ref _header->EnqueuePos, 0);
                     Volatile.Write(ref _header->DequeuePos, 0);
+                    Volatile.Write(ref _header->LastProgressUtcTicks, DateTime.UtcNow.Ticks);
+                    Volatile.Write(ref _header->RecoveredSlotCount, 0);
+                    Volatile.Write(ref _header->RecoveryLock, 0);
+                    _header->HeaderFlags = 0;
 
                     // Initialize all cell sequences to their initial slot index
                     for (int i = 0; i < capacity; i++)
@@ -292,6 +311,15 @@ namespace ZeroConcurrency.Ipc
 
             // If another thread/process is currently initializing, spin-wait until ready
             WaitForExistingHeader();
+
+            if (_header->Capacity != capacity || _header->SlotSize != slotSize)
+            {
+                int actualCap = _header->Capacity;
+                int actualSlot = _header->SlotSize;
+                Dispose();
+                throw new InvalidOperationException(
+                    $"Existing shared memory queue geometry (Capacity={actualCap}, SlotSize={actualSlot}) does not match requested (Capacity={capacity}, SlotSize={slotSize}).");
+            }
         }
 
         private void WaitForExistingHeader()
@@ -302,6 +330,10 @@ namespace ZeroConcurrency.Ipc
                 long magic = Volatile.Read(ref _header->Magic);
                 if (magic == MagicReady)
                 {
+                    if (_header->Version != CurrentVersion)
+                    {
+                        throw new InvalidOperationException($"Unsupported queue header version: {_header->Version}.");
+                    }
                     return;
                 }
                 if (magic != MagicInitializing && magic != 0)
@@ -368,6 +400,7 @@ namespace ZeroConcurrency.Ipc
 
                         // Publish sequence to signal consumer readiness
                         Volatile.Write(ref cell->Sequence, pos + 1);
+                        Volatile.Write(ref _header->LastProgressUtcTicks, DateTime.UtcNow.Ticks);
 
                         _signalEvent?.Set();
                         return true;
@@ -434,29 +467,51 @@ namespace ZeroConcurrency.Ipc
 
                 if (dif == 0)
                 {
+                    int peekLen = Volatile.Read(ref cell->PayloadLength);
+                    // Re-verify cell sequence after reading PayloadLength to guard against torn reads under concurrent wrap-around.
+                    if (Volatile.Read(ref cell->Sequence) != pos + 1)
+                    {
+                        continue;
+                    }
+
+                    if (peekLen < 0 || peekLen > _header->MaxPayloadSize)
+                    {
+                        throw new InvalidDataException($"Corrupt payload length ({peekLen} bytes) in shared memory slot (max {_header->MaxPayloadSize} bytes).");
+                    }
+
+                    if (peekLen > destination.Length)
+                    {
+                        throw new ArgumentException($"Destination buffer length ({destination.Length}) is too small for payload ({peekLen} bytes).", nameof(destination));
+                    }
+
                     if (Interlocked.CompareExchange(ref _header->DequeuePos, pos + 1, pos) == pos)
                     {
-                        // Successfully claimed slot for reading
-                        int len = cell->PayloadLength;
-                        if (len > destination.Length)
+                        try
                         {
-                            throw new ArgumentException($"Destination buffer length ({destination.Length}) is too small for payload ({len} bytes).", nameof(destination));
-                        }
-
-                        if (len > 0)
-                        {
-                            fixed (byte* pDst = destination)
+                            int len = cell->PayloadLength;
+                            if (len > destination.Length)
                             {
-                                Buffer.MemoryCopy(slotPtr + sizeof(MmfCellHeader), pDst, destination.Length, len);
+                                throw new ArgumentException($"Destination buffer length ({destination.Length}) is too small for payload ({len} bytes).", nameof(destination));
                             }
+
+                            if (len > 0)
+                            {
+                                fixed (byte* pDst = destination)
+                                {
+                                    Buffer.MemoryCopy(slotPtr + sizeof(MmfCellHeader), pDst, destination.Length, len);
+                                }
+                            }
+
+                            bytesRead = len;
+                            typeId = cell->TypeId;
+                            flags = cell->Flags;
+                            Volatile.Write(ref _header->LastProgressUtcTicks, DateTime.UtcNow.Ticks);
                         }
-
-                        bytesRead = len;
-                        typeId = cell->TypeId;
-                        flags = cell->Flags;
-
-                        // Advance sequence to pos + Capacity to mark slot free for the next wrap-around
-                        Volatile.Write(ref cell->Sequence, pos + _header->Capacity);
+                        finally
+                        {
+                            // Advance sequence to pos + Capacity to mark slot free for the next wrap-around
+                            Volatile.Write(ref cell->Sequence, pos + _header->Capacity);
+                        }
                         return true;
                     }
                 }
@@ -548,12 +603,153 @@ namespace ZeroConcurrency.Ipc
         }
 
         /// <summary>
-        /// Clears all elements currently stored in the queue.
+        /// Attempts to reclaim slots left in an uncommitted state by crashed producer or consumer processes
+        /// after <paramref name="leaseTimeout"/> has elapsed without forward queue progress.
+        /// </summary>
+        /// <param name="leaseTimeout">Minimum elapsed idle duration since the last completed commit before slots are considered abandoned.</param>
+        /// <returns>The number of abandoned slots reclaimed during this pass.</returns>
+        public int TryRecoverAbandonedSlots(TimeSpan leaseTimeout)
+        {
+            if (leaseTimeout < TimeSpan.Zero)
+                throw new ArgumentOutOfRangeException(nameof(leaseTimeout), "Lease timeout must be non-negative.");
+
+            ThrowIfDisposed();
+
+            if (Interlocked.CompareExchange(ref _header->RecoveryLock, 1, 0) != 0)
+                return 0;
+
+            try
+            {
+                long lastProgress = Volatile.Read(ref _header->LastProgressUtcTicks);
+                long elapsedTicks = DateTime.UtcNow.Ticks - lastProgress;
+                if (elapsedTicks < leaseTimeout.Ticks)
+                    return 0;
+
+                int capacity = _header->Capacity;
+                int mask = capacity - 1;
+                int slotSize = _header->SlotSize;
+                int recovered = 0;
+
+                // 1. Reclaim slots claimed by a crashed producer at the consumer frontier (EnqueuePos > DequeuePos, seq == deq).
+                while (true)
+                {
+                    long deq = Volatile.Read(ref _header->DequeuePos);
+                    long enq = Volatile.Read(ref _header->EnqueuePos);
+                    if (deq >= enq)
+                        break;
+
+                    int index = (int)(deq & mask);
+                    MmfCellHeader* cell = (MmfCellHeader*)(_basePointer + HeaderSize + ((long)index * slotSize));
+                    long seq = Volatile.Read(ref cell->Sequence);
+
+                    if (seq != deq)
+                        break;
+
+                    if (Interlocked.CompareExchange(ref _header->DequeuePos, deq + 1, deq) == deq)
+                    {
+                        Volatile.Write(ref cell->Sequence, deq + capacity);
+                        recovered++;
+                        Interlocked.Increment(ref _header->RecoveredSlotCount);
+                        Volatile.Write(ref _header->LastProgressUtcTicks, DateTime.UtcNow.Ticks);
+                    }
+                }
+
+                // 2. Reclaim slots claimed by a crashed consumer that failed to publish slot availability (seq == p - capacity + 1).
+                long currentEnq = Volatile.Read(ref _header->EnqueuePos);
+                long currentDeq = Volatile.Read(ref _header->DequeuePos);
+                long upperBound = currentDeq + capacity;
+                for (long p = currentEnq; p < upperBound; p++)
+                {
+                    long priorDeqSeq = p - capacity;
+                    if (priorDeqSeq < 0)
+                        continue;
+
+                    int index = (int)(p & mask);
+                    MmfCellHeader* cell = (MmfCellHeader*)(_basePointer + HeaderSize + ((long)index * slotSize));
+                    long expectedStuckSeq = priorDeqSeq + 1;
+
+                    if (Volatile.Read(ref cell->Sequence) == expectedStuckSeq)
+                    {
+                        if (Interlocked.CompareExchange(ref cell->Sequence, p, expectedStuckSeq) == expectedStuckSeq)
+                        {
+                            recovered++;
+                            Interlocked.Increment(ref _header->RecoveredSlotCount);
+                            Volatile.Write(ref _header->LastProgressUtcTicks, DateTime.UtcNow.Ticks);
+                        }
+                    }
+                }
+
+                return recovered;
+            }
+            finally
+            {
+                Volatile.Write(ref _header->RecoveryLock, 0);
+            }
+        }
+
+        internal void SimulateAbandonedProducerSlotForTest()
+        {
+            ThrowIfDisposed();
+            long pos = Volatile.Read(ref _header->EnqueuePos);
+            if (Interlocked.CompareExchange(ref _header->EnqueuePos, pos + 1, pos) != pos)
+                throw new InvalidOperationException("Concurrent enqueue interfered with test simulation.");
+        }
+
+        internal void SimulateAbandonedConsumerSlotForTest()
+        {
+            ThrowIfDisposed();
+            int mask = _header->Capacity - 1;
+            long pos = Volatile.Read(ref _header->DequeuePos);
+            int index = (int)(pos & mask);
+            MmfCellHeader* cell = (MmfCellHeader*)(_basePointer + HeaderSize + ((long)index * _header->SlotSize));
+            if (Volatile.Read(ref cell->Sequence) != pos + 1)
+                throw new InvalidOperationException("No committed item available to simulate consumer crash.");
+            if (Interlocked.CompareExchange(ref _header->DequeuePos, pos + 1, pos) != pos)
+                throw new InvalidOperationException("Concurrent dequeue interfered with test simulation.");
+        }
+
+        /// <summary>
+        /// Clears all elements currently stored in the queue without payload size limitations.
         /// </summary>
         public void Clear()
         {
-            byte[] scratch = new byte[32];
-            while (TryDequeue(scratch, out _)) { }
+            ThrowIfDisposed();
+
+            int capacity = _header->Capacity;
+            int mask = capacity - 1;
+            int slotSize = _header->SlotSize;
+
+            while (true)
+            {
+                long pos = Volatile.Read(ref _header->DequeuePos);
+                int index = (int)(pos & mask);
+                byte* slotPtr = _basePointer + HeaderSize + ((long)index * slotSize);
+                MmfCellHeader* cell = (MmfCellHeader*)slotPtr;
+
+                long seq = Volatile.Read(ref cell->Sequence);
+                long dif = seq - (pos + 1);
+
+                if (dif == 0)
+                {
+                    if (Interlocked.CompareExchange(ref _header->DequeuePos, pos + 1, pos) == pos)
+                    {
+                        Volatile.Write(ref cell->Sequence, pos + capacity);
+                        Volatile.Write(ref _header->LastProgressUtcTicks, DateTime.UtcNow.Ticks);
+                    }
+                    else
+                    {
+                        Thread.SpinWait(1);
+                    }
+                }
+                else if (dif < 0)
+                {
+                    return;
+                }
+                else
+                {
+                    Thread.SpinWait(1);
+                }
+            }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -238,5 +238,149 @@ namespace ZeroPlatform.Concurrency.Tests
             Assert.Equal(totalItems, countConsumed);
             Assert.Equal(producers * expectedSumPerProducer, sumConsumed);
         }
+
+        [Fact]
+        public void DisruptorRing_TryNext_And_BatchPublish_WorkWithoutDeadlock()
+        {
+            var ring = new DisruptorRing<int>(8);
+            var barrier = ring.NewBarrier();
+            var consumerSeq = new Sequence(-1);
+            ring.AddGatingSequences(consumerSeq);
+
+            long high = ring.Next(4);
+            Assert.Equal(3L, high);
+            for (long s = 0; s <= high; s++)
+            {
+                ring[s] = (int)(s + 10);
+            }
+            ring.Publish(0, high);
+
+            Assert.Equal(3L, barrier.WaitFor(0));
+            for (long s = 0; s <= 3; s++)
+            {
+                Assert.Equal((int)(s + 10), ring[s]);
+            }
+
+            // Fill remaining 4 slots via TryNext
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.True(ring.TryNext(out long seq));
+                ring[seq] = 100 + i;
+                ring.Publish(seq);
+            }
+
+            // Ring is now full (8/8 unconsumed relative to consumerSeq == -1)
+            Assert.False(ring.TryNext(out _));
+
+            // Advance consumer and verify TryNext recovers
+            consumerSeq.Set(3);
+            Assert.True(ring.TryNext(out long nextSeq));
+            Assert.Equal(8L, nextSeq);
+            ring[nextSeq] = 999;
+            ring.Publish(nextSeq);
+            Assert.Equal(8L, barrier.WaitFor(8));
+        }
+
+        [Fact]
+        public void DisruptorRing_NextCancellation_DoesNotLeakSequenceGap()
+        {
+            var ring = new DisruptorRing<int>(4);
+            var consumerSeq = new Sequence(-1);
+            ring.AddGatingSequences(consumerSeq);
+
+            for (int i = 0; i < 4; i++)
+            {
+                long seq = ring.Next();
+                ring[seq] = i + 1;
+                ring.Publish(seq);
+            }
+
+            using (var cts = new CancellationTokenSource(30))
+            {
+                Assert.ThrowsAny<OperationCanceledException>(() => ring.Next(cts.Token));
+            }
+
+            // Consume 1 item; the next claimed sequence must be 4 (not 5!)
+            consumerSeq.Set(0);
+            Assert.True(ring.TryNext(out long seq4));
+            Assert.Equal(4L, seq4);
+            ring[seq4] = 42;
+            ring.Publish(seq4);
+            Assert.Equal(4L, ring.Cursor.Get());
+        }
+
+        [Fact]
+        public void TokenBucket_RejectsNonFiniteInputs_And_ProvidesRetryAfter()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TokenBucketRateLimiter(double.NaN, 10));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TokenBucketRateLimiter(10, double.PositiveInfinity));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TokenBucketRateLimiter(10, 10, double.NaN));
+
+            var limiter = new TokenBucketRateLimiter(capacity: 5, tokensPerSecond: 10, initialTokens: 0);
+            Assert.Throws<ArgumentOutOfRangeException>(() => limiter.TryAcquire(double.NaN));
+            Assert.Throws<ArgumentOutOfRangeException>(() => limiter.Reset(double.PositiveInfinity));
+
+            Assert.False(limiter.TryAcquire(2.0, out TimeSpan retryAfter));
+            Assert.True(retryAfter > TimeSpan.Zero && retryAfter <= TimeSpan.FromMilliseconds(250));
+        }
+
+        [Fact]
+        public async Task TokenBucket_ExtremeLowRate_DoesNotOverflowAcquireAsyncDelay()
+        {
+            var limiter = new TokenBucketRateLimiter(capacity: 1, tokensPerSecond: 1e-9, initialTokens: 0);
+            using var cts = new CancellationTokenSource(40);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+                await limiter.AcquireAsync(1.0, cts.Token));
+        }
+
+        [Fact]
+        public async Task SlidingWindowRateLimiter_PreventsBoundaryBurst_And_ReplenishesSmoothly()
+        {
+            var limiter = new SlidingWindowRateLimiter(permitLimit: 5, window: TimeSpan.FromMilliseconds(120));
+
+            Assert.Equal(5, limiter.PermitLimit);
+            Assert.Equal(TimeSpan.FromMilliseconds(120), limiter.Window);
+
+            for (int i = 0; i < 5; i++)
+            {
+                Assert.True(limiter.TryAcquire());
+            }
+
+            Assert.False(limiter.TryAcquire(1, out TimeSpan retryAfter));
+            Assert.True(retryAfter > TimeSpan.Zero);
+
+            // Wait past one full window + slight overlap so previous counts decay
+            await Task.Delay(250);
+            Assert.True(limiter.AvailablePermits >= 4);
+            await limiter.AcquireAsync(2);
+
+            limiter.Reset();
+            Assert.Equal(5, limiter.AvailablePermits);
+        }
+
+        [Fact]
+        public async Task SlidingWindowRateLimiter_ConcurrentTryAcquire_NeverExceedsLimitInWindow()
+        {
+            var limiter = new SlidingWindowRateLimiter(permitLimit: 20, window: TimeSpan.FromSeconds(5));
+            int granted = 0;
+
+            var tasks = new Task[8];
+            for (int t = 0; t < tasks.Length; t++)
+            {
+                tasks[t] = Task.Run(() =>
+                {
+                    for (int i = 0; i < 20; i++)
+                    {
+                        if (limiter.TryAcquire())
+                        {
+                            Interlocked.Increment(ref granted);
+                        }
+                    }
+                });
+            }
+
+            await Task.WhenAll(tasks);
+            Assert.Equal(20, granted);
+        }
     }
 }

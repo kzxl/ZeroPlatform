@@ -100,6 +100,11 @@ namespace ZeroPlatform.Concurrency
         public CancellationTokenRegistration Registration;
 
         /// <summary>
+        /// Cancellation token associated with the pending waiter, preserved for exception reporting.
+        /// </summary>
+        internal CancellationToken CancellationToken;
+
+        /// <summary>
         /// Owner that queued this promise (channel or event). Used by cancellation callbacks to remove the promise
         /// from the owner's waiting queue before faulting it, so a recycled promise is never reachable from a queue.
         /// </summary>
@@ -118,6 +123,7 @@ namespace ZeroPlatform.Concurrency
             {
                 Registration.Dispose();
                 Registration = default;
+                CancellationToken = default;
                 Owner = null;
                 _completedState = 0;
                 _core.Reset();
@@ -218,6 +224,11 @@ namespace ZeroPlatform.Concurrency
         public CancellationTokenRegistration Registration;
 
         /// <summary>
+        /// Cancellation token associated with the pending waiter, preserved for exception reporting.
+        /// </summary>
+        internal CancellationToken CancellationToken;
+
+        /// <summary>
         /// Owner that queued this promise (channel or event). Used by cancellation callbacks to remove the promise
         /// from the owner's waiting queue before faulting it, so a recycled promise is never reachable from a queue.
         /// </summary>
@@ -236,6 +247,7 @@ namespace ZeroPlatform.Concurrency
             {
                 Registration.Dispose();
                 Registration = default;
+                CancellationToken = default;
                 Owner = null;
                 _completedState = 0;
                 _core.Reset();
@@ -250,8 +262,10 @@ namespace ZeroPlatform.Concurrency
     /// </summary>
     public static class ZeroPromisePool<T>
     {
+        private const int MaxPoolSize = 4096;
         private static ZeroPromise<T>? s_fastItem;
         private static readonly ConcurrentQueue<ZeroPromise<T>> s_pool = new ConcurrentQueue<ZeroPromise<T>>();
+        private static int s_poolCount;
 
         /// <summary>
         /// Rents a reusable promise from the pool.
@@ -267,6 +281,7 @@ namespace ZeroPlatform.Concurrency
 
             if (s_pool.TryDequeue(out var promise))
             {
+                Interlocked.Decrement(ref s_poolCount);
                 return promise;
             }
 
@@ -278,7 +293,14 @@ namespace ZeroPlatform.Concurrency
         {
             if (Interlocked.CompareExchange(ref s_fastItem, promise, null) != null)
             {
-                s_pool.Enqueue(promise);
+                if (Interlocked.Increment(ref s_poolCount) <= MaxPoolSize)
+                {
+                    s_pool.Enqueue(promise);
+                }
+                else
+                {
+                    Interlocked.Decrement(ref s_poolCount);
+                }
             }
         }
     }
@@ -288,8 +310,10 @@ namespace ZeroPlatform.Concurrency
     /// </summary>
     public static class ZeroPromisePool
     {
+        private const int MaxPoolSize = 4096;
         private static ZeroPromise? s_fastItem;
         private static readonly ConcurrentQueue<ZeroPromise> s_pool = new ConcurrentQueue<ZeroPromise>();
+        private static int s_poolCount;
 
         /// <summary>
         /// Rents a reusable non-generic promise from the pool.
@@ -305,6 +329,7 @@ namespace ZeroPlatform.Concurrency
 
             if (s_pool.TryDequeue(out var promise))
             {
+                Interlocked.Decrement(ref s_poolCount);
                 return promise;
             }
 
@@ -316,7 +341,14 @@ namespace ZeroPlatform.Concurrency
         {
             if (Interlocked.CompareExchange(ref s_fastItem, promise, null) != null)
             {
-                s_pool.Enqueue(promise);
+                if (Interlocked.Increment(ref s_poolCount) <= MaxPoolSize)
+                {
+                    s_pool.Enqueue(promise);
+                }
+                else
+                {
+                    Interlocked.Decrement(ref s_poolCount);
+                }
             }
         }
     }

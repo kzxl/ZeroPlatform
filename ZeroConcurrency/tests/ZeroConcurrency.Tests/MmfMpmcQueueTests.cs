@@ -217,5 +217,118 @@ namespace ZeroConcurrency.Tests
             Assert.Equal(99, typeId);
             Assert.True(sw.ElapsedMilliseconds < 1500, $"Expected quick wakeup, but took {sw.ElapsedMilliseconds}ms");
         }
+
+        [Fact]
+        public void MpmcQueue_UndersizedDestination_ThrowsWithoutLosingMessageOrDeadlockingSlot()
+        {
+            string mapName = "ZeroTest_SmallBuf_" + Guid.NewGuid().ToString("N");
+            using var queue = ZeroMmfMpmcQueue.CreateOrOpen(mapName, capacity: 4, slotSize: 128);
+
+            byte[] msg = Encoding.UTF8.GetBytes("Payload-Exceeds-Small-Destination-Buffer");
+            Assert.True(queue.TryEnqueue(msg, typeId: 7, flags: 3));
+
+            byte[] tooSmall = new byte[8];
+            Assert.Throws<ArgumentException>(() => queue.TryDequeue(tooSmall, out _, out _, out _));
+
+            // Slot and message must remain intact for a subsequent adequate buffer read
+            Assert.Equal(1, queue.Count);
+            byte[] adequate = new byte[128];
+            Assert.True(queue.TryDequeue(adequate, out int readLen, out ushort typeId, out ushort flags));
+            Assert.Equal(msg.Length, readLen);
+            Assert.Equal(7, typeId);
+            Assert.Equal(3, flags);
+            Assert.Equal(msg, adequate.AsSpan(0, readLen).ToArray());
+            Assert.True(queue.IsEmpty);
+        }
+
+        [Fact]
+        public void MpmcQueue_Clear_HandlesPayloadsLargerThan32Bytes()
+        {
+            string mapName = "ZeroTest_ClearLarge_" + Guid.NewGuid().ToString("N");
+            using var queue = ZeroMmfMpmcQueue.CreateOrOpen(mapName, capacity: 4, slotSize: 256);
+
+            byte[] largePayload = new byte[120];
+            for (int i = 0; i < largePayload.Length; i++) largePayload[i] = 0x5A;
+
+            Assert.True(queue.TryEnqueue(largePayload));
+            Assert.True(queue.TryEnqueue(largePayload));
+            Assert.Equal(2, queue.Count);
+
+            queue.Clear();
+            Assert.True(queue.IsEmpty);
+            Assert.Equal(0, queue.Count);
+
+            // Queue remains reusable after Clear()
+            Assert.True(queue.TryEnqueue(largePayload));
+            Assert.Equal(1, queue.Count);
+        }
+
+        [Fact]
+        public void MpmcQueue_ReopenWithMismatchedGeometry_ThrowsInvalidOperation()
+        {
+            string tempFile = Path.Combine(Path.GetTempPath(), "zerompmc_mismatch_" + Guid.NewGuid().ToString("N") + ".dat");
+            try
+            {
+                using (var q1 = ZeroMmfMpmcQueue.CreateFromFile(tempFile, capacity: 8, slotSize: 64))
+                {
+                    Assert.True(q1.TryEnqueue(new byte[] { 1, 2, 3 }));
+                }
+
+                Assert.Throws<InvalidOperationException>(() =>
+                    ZeroMmfMpmcQueue.CreateFromFile(tempFile, capacity: 16, slotSize: 64));
+                Assert.Throws<InvalidOperationException>(() =>
+                    ZeroMmfMpmcQueue.CreateFromFile(tempFile, capacity: 8, slotSize: 128));
+            }
+            finally
+            {
+                if (File.Exists(tempFile))
+                {
+                    try { File.Delete(tempFile); } catch { }
+                }
+            }
+        }
+
+        [Fact]
+        public void MpmcQueue_CrashRecovery_ReclaimsAbandonedProducerAndConsumerSlots()
+        {
+            string mapName = "ZeroTest_Recovery_" + Guid.NewGuid().ToString("N");
+            using var queue = ZeroMmfMpmcQueue.CreateOrOpen(mapName, capacity: 4, slotSize: 64);
+
+            // Case 1: Crashed producer leaves slot 0 stuck while slot 1 has valid data
+            queue.SimulateAbandonedProducerSlotForTest();
+            Assert.True(queue.TryEnqueue(Encoding.UTF8.GetBytes("Valid-After-Crash"), 55, 1));
+
+            byte[] buf = new byte[64];
+            // Normal consumer is blocked by slot 0
+            Assert.False(queue.TryDequeue(buf, out _));
+
+            // Before lease expires, recovery does nothing
+            Assert.Equal(0, queue.TryRecoverAbandonedSlots(TimeSpan.FromHours(1)));
+
+            // Once lease expires, abandoned producer slot is reclaimed and slot 1 becomes readable
+            int recovered1 = queue.TryRecoverAbandonedSlots(TimeSpan.Zero);
+            Assert.Equal(1, recovered1);
+            Assert.Equal(1L, queue.RecoveredSlotCount);
+
+            Assert.True(queue.TryDequeue(buf, out int len, out ushort typeId, out _));
+            Assert.Equal("Valid-After-Crash", Encoding.UTF8.GetString(buf, 0, len));
+            Assert.Equal(55, typeId);
+
+            // Case 2: Crashed consumer leaves slot 2 un-recycled across wraparound
+            Assert.True(queue.TryEnqueue(Encoding.UTF8.GetBytes("Before-Consumer-Crash")));
+            queue.SimulateAbandonedConsumerSlotForTest();
+
+            // Fill remaining capacity (3 slots succeed, 4th hits the stuck slot even though queue has only 3 items)
+            Assert.True(queue.TryEnqueue(Encoding.UTF8.GetBytes("A")));
+            Assert.True(queue.TryEnqueue(Encoding.UTF8.GetBytes("B")));
+            Assert.True(queue.TryEnqueue(Encoding.UTF8.GetBytes("C")));
+            Assert.False(queue.TryEnqueue(Encoding.UTF8.GetBytes("BlockedByStuckConsumer")));
+
+            int recovered2 = queue.TryRecoverAbandonedSlots(TimeSpan.Zero);
+            Assert.Equal(1, recovered2);
+            Assert.Equal(2L, queue.RecoveredSlotCount);
+
+            Assert.True(queue.TryEnqueue(Encoding.UTF8.GetBytes("Now-Unblocked")));
+        }
     }
 }

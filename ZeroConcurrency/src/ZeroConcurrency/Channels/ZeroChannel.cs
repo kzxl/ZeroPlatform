@@ -21,6 +21,7 @@ namespace ZeroPlatform.Concurrency
     {
         public T Item = default!;
         public CancellationTokenRegistration Registration;
+        internal CancellationToken CancellationToken;
         internal object? Owner;
         private ManualResetValueTaskSourceCore<bool> _core;
         private readonly Action<ZeroWriterPromise<T>> _returnToPool;
@@ -70,6 +71,7 @@ namespace ZeroPlatform.Concurrency
             {
                 Registration.Dispose();
                 Registration = default;
+                CancellationToken = default;
                 Owner = null;
                 Item = default!;
                 _completedState = 0;
@@ -83,6 +85,7 @@ namespace ZeroPlatform.Concurrency
 
     internal static class ZeroWriterPromisePool<T>
     {
+        private const int MaxPoolSize = 4096;
         private static ZeroWriterPromise<T>? s_fastItem;
         private static readonly Queue<ZeroWriterPromise<T>> s_pool = new Queue<ZeroWriterPromise<T>>();
 
@@ -118,7 +121,10 @@ namespace ZeroPlatform.Concurrency
             {
                 lock (s_pool)
                 {
-                    s_pool.Enqueue(promise);
+                    if (s_pool.Count < MaxPoolSize)
+                    {
+                        s_pool.Enqueue(promise);
+                    }
                 }
             }
         }
@@ -418,6 +424,7 @@ namespace ZeroPlatform.Concurrency
                     // Registered under the lock: the promise cannot be completed (and recycled) before the
                     // registration is stored, so GetResult always disposes the right registration.
                     writerPromise.Owner = this;
+                    writerPromise.CancellationToken = cancellationToken;
 #if NET8_0_OR_GREATER
                     writerPromise.Registration = cancellationToken.UnsafeRegister(s_cancelWriter, writerPromise);
 #else
@@ -466,6 +473,7 @@ namespace ZeroPlatform.Concurrency
                 if (cancellationToken.CanBeCanceled)
                 {
                     readerPromise.Owner = this;
+                    readerPromise.CancellationToken = cancellationToken;
 #if NET8_0_OR_GREATER
                     readerPromise.Registration = cancellationToken.UnsafeRegister(s_cancelReader, readerPromise);
 #else
@@ -479,25 +487,31 @@ namespace ZeroPlatform.Concurrency
 
         private void CancelReader(ZeroPromise<T> promise)
         {
+            CancellationToken ct;
             lock (_syncObj)
             {
                 // Only fault the promise if it is still waiting; if a writer already completed it, the item wins.
-                if (RemoveWaiter(_waitingReaders, promise))
+                if (!RemoveWaiter(_waitingReaders, promise))
                 {
-                    promise.TrySetException(new OperationCanceledException());
+                    return;
                 }
+                ct = promise.CancellationToken;
             }
+            promise.TrySetException(new OperationCanceledException(ct));
         }
 
         private void CancelWriter(ZeroWriterPromise<T> promise)
         {
+            CancellationToken ct;
             lock (_syncObj)
             {
-                if (RemoveWaiter(_waitingWriters, promise))
+                if (!RemoveWaiter(_waitingWriters, promise))
                 {
-                    promise.TrySetException(new OperationCanceledException());
+                    return;
                 }
+                ct = promise.CancellationToken;
             }
+            promise.TrySetException(new OperationCanceledException(ct));
         }
 
         // O(n) removal preserving FIFO order; only used on the (rare) cancellation path.
@@ -525,8 +539,12 @@ namespace ZeroPlatform.Concurrency
         /// <returns><c>true</c> if data is available; <c>false</c> if the channel is closed and drained.</returns>
         public async ValueTask<bool> WaitToReadAsync(CancellationToken cancellationToken = default)
         {
-            while (!cancellationToken.IsCancellationRequested)
+            cancellationToken.ThrowIfCancellationRequested();
+
+            while (true)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 lock (_syncObj)
                 {
                     if (!_buffer.IsEmpty || ReadAheadCount > 0 || _waitingWriters.Count > 0) return true;
@@ -552,8 +570,6 @@ namespace ZeroPlatform.Concurrency
                     return false;
                 }
             }
-
-            return false;
         }
 
         /// <summary>

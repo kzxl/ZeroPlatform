@@ -23,6 +23,7 @@ namespace ZeroPlatform.Concurrency
             {
                 // Caller holds syncLock: the promise cannot complete before its registration is stored.
                 promise.Owner = owner;
+                promise.CancellationToken = cancellationToken;
 #if NET8_0_OR_GREATER
                 promise.Registration = cancellationToken.UnsafeRegister(cancelCallback, promise);
 #else
@@ -35,13 +36,16 @@ namespace ZeroPlatform.Concurrency
 
         internal static void Cancel(object syncLock, Queue<ZeroPromise> waiters, ZeroPromise promise)
         {
+            CancellationToken ct;
             lock (syncLock)
             {
-                if (Remove(waiters, promise))
+                if (!Remove(waiters, promise))
                 {
-                    promise.TrySetException(new OperationCanceledException());
+                    return;
                 }
+                ct = promise.CancellationToken;
             }
+            promise.TrySetException(new OperationCanceledException(ct));
         }
 
         private static bool Remove(Queue<ZeroPromise> queue, ZeroPromise target)
@@ -103,7 +107,13 @@ namespace ZeroPlatform.Concurrency
         public ValueTask WaitAsync(CancellationToken cancellationToken = default)
         {
             if (cancellationToken.IsCancellationRequested)
+            {
+#if NET8_0_OR_GREATER
+                return ValueTask.FromCanceled(cancellationToken);
+#else
                 return new ValueTask(Task.FromCanceled(cancellationToken));
+#endif
+            }
 
             if (Volatile.Read(ref _state) == 1)
                 return default; // Fast-path: already signaled, 0 allocation
@@ -122,11 +132,12 @@ namespace ZeroPlatform.Concurrency
         /// </summary>
         public void Set()
         {
-            if (Interlocked.Exchange(ref _state, 1) == 1)
-                return; // Already set
-
             lock (_syncLock)
             {
+                if (Volatile.Read(ref _state) == 1)
+                    return;
+
+                Volatile.Write(ref _state, 1);
                 while (_waiters.Count > 0)
                 {
                     _waiters.Dequeue().TrySetResult();
@@ -139,7 +150,10 @@ namespace ZeroPlatform.Concurrency
         /// </summary>
         public void Reset()
         {
-            Interlocked.Exchange(ref _state, 0);
+            lock (_syncLock)
+            {
+                Volatile.Write(ref _state, 0);
+            }
         }
     }
 
@@ -184,7 +198,13 @@ namespace ZeroPlatform.Concurrency
         public ValueTask WaitAsync(CancellationToken cancellationToken = default)
         {
             if (cancellationToken.IsCancellationRequested)
+            {
+#if NET8_0_OR_GREATER
+                return ValueTask.FromCanceled(cancellationToken);
+#else
                 return new ValueTask(Task.FromCanceled(cancellationToken));
+#endif
+            }
 
             lock (_syncLock)
             {

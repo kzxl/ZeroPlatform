@@ -186,11 +186,10 @@ namespace ZeroPlatform.Concurrency
             // Free pending blocks in slots
             for (int i = 0; i < _capacity; i++)
             {
-                var block = _slots[i];
+                var block = Interlocked.Exchange(ref _slots[i], null);
                 if (block != null)
                 {
                     block.Dispose();
-                    _slots[i] = null;
                 }
             }
 

@@ -45,6 +45,9 @@ namespace ZeroPlatform.Concurrency
         private readonly Cell[] _buffer;
         private readonly int _mask;
         private readonly int _capacity;
+        private readonly int _strideShift;
+        private readonly int _blockShift;
+        private readonly int _blockMask;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ZeroMpmcRingBuffer{T}"/> class with a power-of-two capacity.
@@ -59,15 +62,37 @@ namespace ZeroPlatform.Concurrency
 
             _capacity = capacityPowerOfTwo;
             _mask = capacityPowerOfTwo - 1;
+            _strideShift = capacityPowerOfTwo >= 32 ? 4 : (capacityPowerOfTwo >= 16 ? 3 : 0);
+            _blockShift = CalculateLog2(capacityPowerOfTwo) - _strideShift;
+            _blockMask = (1 << _blockShift) - 1;
             _buffer = new Cell[capacityPowerOfTwo];
 
             for (int i = 0; i < capacityPowerOfTwo; i++)
             {
-                _buffer[i].Sequence = i;
+                _buffer[MapIndex(i)].Sequence = i;
             }
 
             _enqueuePos = 0;
             _dequeuePos = 0;
+        }
+
+        private static int CalculateLog2(int powerOfTwo)
+        {
+            int shift = 0;
+            while ((powerOfTwo >>= 1) != 0)
+            {
+                shift++;
+            }
+            return shift;
+        }
+
+        // Bijective cache-line strided permutation separates consecutive logical indices across CPU cache lines.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private int MapIndex(int logicalIndex)
+        {
+            return _strideShift == 0
+                ? logicalIndex
+                : (((logicalIndex & _blockMask) << _strideShift) | (logicalIndex >> _blockShift));
         }
 
         /// <summary>
@@ -108,7 +133,7 @@ namespace ZeroPlatform.Concurrency
             while (true)
             {
                 int pos = Volatile.Read(ref _enqueuePos);
-                int index = pos & mask;
+                int index = MapIndex(pos & mask);
                 int seq = Volatile.Read(ref buffer[index].Sequence);
                 int dif = seq - pos;
 
@@ -122,13 +147,18 @@ namespace ZeroPlatform.Concurrency
                         Volatile.Write(ref buffer[index].Sequence, pos + 1);
                         return true;
                     }
+                    Thread.SpinWait(1);
                 }
                 else if (dif < 0)
                 {
                     // Buffer is full
                     return false;
                 }
-                // dif > 0: Another producer is writing, continue spin-wait
+                else
+                {
+                    // Another producer is writing, back off briefly to reduce MESI bus traffic
+                    Thread.SpinWait(1);
+                }
             }
         }
 
@@ -146,7 +176,7 @@ namespace ZeroPlatform.Concurrency
             while (true)
             {
                 int pos = Volatile.Read(ref _dequeuePos);
-                int index = pos & mask;
+                int index = MapIndex(pos & mask);
                 int seq = Volatile.Read(ref buffer[index].Sequence);
                 int dif = seq - (pos + 1);
 
@@ -161,6 +191,7 @@ namespace ZeroPlatform.Concurrency
                         Volatile.Write(ref buffer[index].Sequence, pos + mask + 1);
                         return true;
                     }
+                    Thread.SpinWait(1);
                 }
                 else if (dif < 0)
                 {
@@ -168,7 +199,11 @@ namespace ZeroPlatform.Concurrency
                     item = default!;
                     return false;
                 }
-                // dif > 0: Another consumer is reading, continue spin-wait
+                else
+                {
+                    // Another consumer is reading, back off briefly to reduce MESI bus traffic
+                    Thread.SpinWait(1);
+                }
             }
         }
 

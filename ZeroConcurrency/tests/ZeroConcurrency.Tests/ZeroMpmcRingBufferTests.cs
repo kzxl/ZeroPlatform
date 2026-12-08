@@ -161,5 +161,44 @@ namespace ZeroPlatform.Concurrency.Tests
             Assert.Equal(expectedSum, totalConsumedSum);
             Assert.True(ring.IsEmpty);
         }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(4)]
+        [InlineData(8)]
+        [InlineData(16)]
+        [InlineData(32)]
+        [InlineData(64)]
+        [InlineData(1024)]
+        public void MPMC_AllCapacities_PreserveExactFifoAcrossFullWraparounds(int capacity)
+        {
+            var ring32 = new ZeroMpmcRingBuffer<int>(capacity);
+            var ring64 = new ZeroMpmcRingBuffer64<int>(capacity);
+
+            for (int round = 0; round < 5; round++)
+            {
+                for (int i = 0; i < capacity; i++)
+                {
+                    int val = round * capacity + i + 1;
+                    Assert.True(ring32.TryEnqueue(val));
+                    Assert.True(ring64.TryEnqueue(val));
+                }
+
+                Assert.False(ring32.TryEnqueue(-1));
+                Assert.False(ring64.TryEnqueue(-1));
+
+                for (int i = 0; i < capacity; i++)
+                {
+                    int expected = round * capacity + i + 1;
+                    Assert.True(ring32.TryDequeue(out int v32));
+                    Assert.True(ring64.TryDequeue(out int v64));
+                    Assert.Equal(expected, v32);
+                    Assert.Equal(expected, v64);
+                }
+
+                Assert.True(ring32.IsEmpty);
+                Assert.True(ring64.IsEmpty);
+            }
+        }
     }
 }

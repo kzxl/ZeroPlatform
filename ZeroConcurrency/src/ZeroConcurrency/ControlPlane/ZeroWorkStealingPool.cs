@@ -1,23 +1,33 @@
 using System;
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace ZeroPlatform.Concurrency
 {
     /// <summary>
-    /// Represents a high-throughput, low-latency work-stealing thread pool.
-    /// Each worker thread owns a dedicated lock-free queue and attempts to steal work
-    /// from peer workers when idle, eliminating thread contention on a single shared queue.
+    /// High-throughput, low-latency work-stealing thread pool built on Chase-Lev lock-free deques
+    /// with event-driven worker parking (zero idle CPU polling).
     /// </summary>
     public sealed class ZeroWorkStealingPool : IDisposable
     {
+        [ThreadStatic]
+        private static ZeroWorkStealingPool? t_currentPool;
+
+        [ThreadStatic]
+        private static int t_currentWorkerIndex;
+
         private readonly int _workerCount;
         private readonly Thread[] _workers;
-        private readonly ConcurrentQueue<Action>[] _queues;
-        private readonly AutoResetEvent[] _waitHandles;
+        private readonly WorkStealingDeque<Action>[] _deques;
+        private readonly ConcurrentQueue<Action>[] _externalQueues;
+        private readonly object _parkLock = new();
         private readonly CancellationTokenSource _cts = new();
+
         private int _roundRobinIndex;
+        private int _pendingWork;
+        private int _sleepingWorkers;
         private int _disposed;
 
         /// <summary>
@@ -46,13 +56,13 @@ namespace ZeroPlatform.Concurrency
         {
             _workerCount = workerCount > 0 ? workerCount : Math.Max(1, Environment.ProcessorCount);
             _workers = new Thread[_workerCount];
-            _queues = new ConcurrentQueue<Action>[_workerCount];
-            _waitHandles = new AutoResetEvent[_workerCount];
+            _deques = new WorkStealingDeque<Action>[_workerCount];
+            _externalQueues = new ConcurrentQueue<Action>[_workerCount];
 
             for (int i = 0; i < _workerCount; i++)
             {
-                _queues[i] = new ConcurrentQueue<Action>();
-                _waitHandles[i] = new AutoResetEvent(false);
+                _deques[i] = new WorkStealingDeque<Action>();
+                _externalQueues[i] = new ConcurrentQueue<Action>();
             }
 
             for (int i = 0; i < _workerCount; i++)
@@ -70,6 +80,7 @@ namespace ZeroPlatform.Concurrency
 
         /// <summary>
         /// Dispatches a work item to the pool with minimal scheduling overhead.
+        /// Worker-local submissions push directly onto the worker's LIFO Chase-Lev deque.
         /// </summary>
         /// <param name="action">The delegate to execute.</param>
         public void Post(Action action)
@@ -78,16 +89,13 @@ namespace ZeroPlatform.Concurrency
                 throw new ArgumentNullException(nameof(action));
 
             ThrowIfDisposed();
-
-            int targetIndex = (int)((uint)Interlocked.Increment(ref _roundRobinIndex) % (uint)_workerCount);
-            _queues[targetIndex].Enqueue(action);
-            _waitHandles[targetIndex].Set();
+            EnqueueWork(action);
         }
 
         /// <summary>
-        /// Dispatches a stateful work item to the pool without allocating closure objects or delegates.
+        /// Dispatches a stateful work item to the pool using pooled work-item objects to avoid closure allocations.
         /// </summary>
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Post<TState>(Action<TState> action, TState state)
         {
             if (action == null)
@@ -96,9 +104,42 @@ namespace ZeroPlatform.Concurrency
             ThrowIfDisposed();
 
             var workItem = PooledStateWorkItem<TState>.Rent(action, state);
-            int targetIndex = (int)((uint)Interlocked.Increment(ref _roundRobinIndex) % (uint)_workerCount);
-            _queues[targetIndex].Enqueue(workItem.InvokeAction);
-            _waitHandles[targetIndex].Set();
+            EnqueueWork(workItem.InvokeAction);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void EnqueueWork(Action action)
+        {
+            // Increment before enqueue so _pendingWork never drops below the actual queued item count.
+            Interlocked.Increment(ref _pendingWork);
+            try
+            {
+                if (ReferenceEquals(t_currentPool, this))
+                {
+                    _deques[t_currentWorkerIndex].PushBottom(action);
+                }
+                else
+                {
+                    int targetIndex = (int)((uint)Interlocked.Increment(ref _roundRobinIndex) % (uint)_workerCount);
+                    _externalQueues[targetIndex].Enqueue(action);
+                }
+            }
+            catch
+            {
+                Interlocked.Decrement(ref _pendingWork);
+                throw;
+            }
+
+            if (Volatile.Read(ref _sleepingWorkers) > 0)
+            {
+                lock (_parkLock)
+                {
+                    if (Volatile.Read(ref _sleepingWorkers) > 0)
+                    {
+                        Monitor.Pulse(_parkLock);
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -106,14 +147,37 @@ namespace ZeroPlatform.Concurrency
         /// </summary>
         public ValueTask ExecuteAsync(Action action)
         {
+            return ExecuteAsync(action, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Executes a work item asynchronously with cancellation support, returning a pooled <see cref="ValueTask"/>.
+        /// </summary>
+        public ValueTask ExecuteAsync(Action action, CancellationToken cancellationToken)
+        {
             if (action == null)
                 throw new ArgumentNullException(nameof(action));
 
             ThrowIfDisposed();
 
+            if (cancellationToken.IsCancellationRequested)
+            {
+#if NET8_0_OR_GREATER
+                return ValueTask.FromCanceled(cancellationToken);
+#else
+                return new ValueTask(Task.FromCanceled(cancellationToken));
+#endif
+            }
+
             var promise = ZeroPromisePool.Rent();
             Post(static s =>
             {
+                if (s.ct.IsCancellationRequested)
+                {
+                    s.promise.TrySetException(new OperationCanceledException(s.ct));
+                    return;
+                }
+
                 try
                 {
                     s.action();
@@ -123,7 +187,7 @@ namespace ZeroPlatform.Concurrency
                 {
                     s.promise.TrySetException(ex);
                 }
-            }, (action, promise));
+            }, (action, promise, ct: cancellationToken));
 
             return promise.Task;
         }
@@ -133,14 +197,37 @@ namespace ZeroPlatform.Concurrency
         /// </summary>
         public ValueTask<T> ExecuteAsync<T>(Func<T> function)
         {
+            return ExecuteAsync(function, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Executes a function asynchronously with cancellation support and returns its result via a pooled <see cref="ValueTask{T}"/>.
+        /// </summary>
+        public ValueTask<T> ExecuteAsync<T>(Func<T> function, CancellationToken cancellationToken)
+        {
             if (function == null)
                 throw new ArgumentNullException(nameof(function));
 
             ThrowIfDisposed();
 
+            if (cancellationToken.IsCancellationRequested)
+            {
+#if NET8_0_OR_GREATER
+                return ValueTask.FromCanceled<T>(cancellationToken);
+#else
+                return new ValueTask<T>(Task.FromCanceled<T>(cancellationToken));
+#endif
+            }
+
             var promise = ZeroPromisePool<T>.Rent();
             Post(static s =>
             {
+                if (s.ct.IsCancellationRequested)
+                {
+                    s.promise.TrySetException(new OperationCanceledException(s.ct));
+                    return;
+                }
+
                 try
                 {
                     T result = s.function();
@@ -150,7 +237,7 @@ namespace ZeroPlatform.Concurrency
                 {
                     s.promise.TrySetException(ex);
                 }
-            }, (function, promise));
+            }, (function, promise, ct: cancellationToken));
 
             return promise.Task;
         }
@@ -177,7 +264,7 @@ namespace ZeroPlatform.Concurrency
                 InvokeAction = Execute;
             }
 
-            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static PooledStateWorkItem<TState> Rent(Action<TState> action, TState state)
             {
                 var item = Interlocked.Exchange(ref s_fastItem, null);
@@ -202,7 +289,7 @@ namespace ZeroPlatform.Concurrency
                 action?.Invoke(state);
             }
 
-            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private static void Return(PooledStateWorkItem<TState> item)
             {
                 if (Interlocked.CompareExchange(ref s_fastItem, item, null) != null)
@@ -261,44 +348,117 @@ namespace ZeroPlatform.Concurrency
 
         private void WorkerLoop(int workerIndex)
         {
-            var myQueue = _queues[workerIndex];
-            var myWaitHandle = _waitHandles[workerIndex];
+            t_currentPool = this;
+            t_currentWorkerIndex = workerIndex;
+
+            var myDeque = _deques[workerIndex];
+            var myExternal = _externalQueues[workerIndex];
             var token = _cts.Token;
+            int stealCursor = (workerIndex + 1) % _workerCount;
 
-            while (!token.IsCancellationRequested)
+            try
             {
-                // 1. Process own queue
-                if (myQueue.TryDequeue(out var action))
+                while (!token.IsCancellationRequested)
                 {
-                    ExecuteActionSafely(action);
-                    continue;
-                }
-
-                // 2. Work Stealing: try stealing from peer workers
-                bool stole = false;
-                for (int offset = 1; offset < _workerCount; offset++)
-                {
-                    int peerIndex = (workerIndex + offset) % _workerCount;
-                    if (_queues[peerIndex].TryDequeue(out action))
+                    if (TryTakeWork(workerIndex, myDeque, myExternal, ref stealCursor, out var action))
                     {
-                        ExecuteActionSafely(action);
-                        stole = true;
-                        break;
+                        Interlocked.Decrement(ref _pendingWork);
+                        ExecuteActionSafely(action!);
+                        continue;
+                    }
+
+                    // Brief cooperative spin to absorb fast burst arrivals without kernel parking.
+                    bool foundDuringSpin = false;
+                    for (int spin = 0; spin < 32; spin++)
+                    {
+                        if (token.IsCancellationRequested)
+                            break;
+
+                        Thread.SpinWait(4);
+                        if (TryTakeWork(workerIndex, myDeque, myExternal, ref stealCursor, out action))
+                        {
+                            Interlocked.Decrement(ref _pendingWork);
+                            ExecuteActionSafely(action!);
+                            foundDuringSpin = true;
+                            break;
+                        }
+                    }
+
+                    if (foundDuringSpin || token.IsCancellationRequested)
+                        continue;
+
+                    // Park on monitor only when no pending work remains.
+                    lock (_parkLock)
+                    {
+                        if (token.IsCancellationRequested || IsDisposed)
+                            break;
+
+                        Interlocked.Increment(ref _sleepingWorkers);
+                        try
+                        {
+                            if (Volatile.Read(ref _pendingWork) <= 0 && !token.IsCancellationRequested && !IsDisposed)
+                            {
+                                Monitor.Wait(_parkLock);
+                            }
+                        }
+                        finally
+                        {
+                            Interlocked.Decrement(ref _sleepingWorkers);
+                        }
                     }
                 }
 
-                if (stole)
-                    continue;
-
-                // 3. No work available: sleep until signaled
-                myWaitHandle.WaitOne(10);
+                // Drain remaining local and external work items on shutdown.
+                while (myDeque.TryPopBottom(out var remaining) || myExternal.TryDequeue(out remaining))
+                {
+                    Interlocked.Decrement(ref _pendingWork);
+                    ExecuteActionSafely(remaining!);
+                }
             }
-
-            // Drain remaining items on shutdown
-            while (myQueue.TryDequeue(out var action))
+            finally
             {
-                ExecuteActionSafely(action);
+                t_currentPool = null;
+                t_currentWorkerIndex = 0;
             }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private bool TryTakeWork(
+            int workerIndex,
+            WorkStealingDeque<Action> myDeque,
+            ConcurrentQueue<Action> myExternal,
+            ref int stealCursor,
+            out Action? action)
+        {
+            // 1. Own LIFO deque (hot cache locality)
+            if (myDeque.TryPopBottom(out action))
+                return true;
+
+            // 2. Own external submission queue
+            if (myExternal.TryDequeue(out action))
+                return true;
+
+            // 3. Work stealing from peer deques and external queues
+            if (_workerCount > 1)
+            {
+                int start = stealCursor;
+                for (int offset = 0; offset < _workerCount; offset++)
+                {
+                    int peerIndex = (start + offset) % _workerCount;
+                    if (peerIndex == workerIndex)
+                        continue;
+
+                    if (_deques[peerIndex].TryStealTop(out action) ||
+                        _externalQueues[peerIndex].TryDequeue(out action))
+                    {
+                        stealCursor = (peerIndex + 1) % _workerCount;
+                        return true;
+                    }
+                }
+            }
+
+            action = null;
+            return false;
         }
 
         private void ExecuteActionSafely(Action action)
@@ -349,16 +509,17 @@ namespace ZeroPlatform.Concurrency
 
             _cts.Cancel();
 
-            // Wake up all workers
-            for (int i = 0; i < _workerCount; i++)
+            lock (_parkLock)
             {
-                _waitHandles[i].Set();
+                Monitor.PulseAll(_parkLock);
             }
 
             for (int i = 0; i < _workerCount; i++)
             {
-                _workers[i].Join(500);
-                _waitHandles[i].Dispose();
+                if (!ReferenceEquals(Thread.CurrentThread, _workers[i]))
+                {
+                    _workers[i].Join(500);
+                }
             }
 
             _cts.Dispose();

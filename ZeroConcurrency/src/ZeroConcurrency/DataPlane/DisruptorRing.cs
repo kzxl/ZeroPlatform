@@ -294,42 +294,109 @@ namespace ZeroPlatform.Concurrency
         /// Claims the next sequence number for writing.
         /// Spins if the ring buffer is full relative to the slowest gating consumer.
         /// </summary>
-        public long Next()
+        public long Next() => Next(1, CancellationToken.None);
+
+        /// <summary>
+        /// Claims the next sequence number for writing, honoring <paramref name="cancellationToken"/>.
+        /// Cancellation never leaks an unpublished sequence gap.
+        /// </summary>
+        public long Next(CancellationToken cancellationToken) => Next(1, cancellationToken);
+
+        /// <summary>
+        /// Claims a contiguous batch of <paramref name="count"/> sequences and returns the highest claimed sequence
+        /// (<c>[high - count + 1 .. high]</c>). Cancellation never leaks an unpublished sequence gap.
+        /// </summary>
+        public long Next(int count, CancellationToken cancellationToken = default)
         {
-            long next = _nextSequence.IncrementAndGet();
-            long wrapPoint = next - _capacity;
-            long cachedGating = _cachedGatingSequence.Get();
+            if (count <= 0 || count > _capacity)
+                throw new ArgumentOutOfRangeException(nameof(count), $"Batch size ({count}) must be between 1 and capacity ({_capacity}).");
 
-            if (wrapPoint > cachedGating || cachedGating > next)
+            while (true)
             {
-                Sequence[] gating = _gatingSequences;
-                if (gating.Length > 0)
+                cancellationToken.ThrowIfCancellationRequested();
+
+                long current = _nextSequence.Get();
+                long high = current + count;
+                long wrapPoint = high - _capacity;
+                long cachedGating = _cachedGatingSequence.Get();
+
+                if (wrapPoint > cachedGating || cachedGating > current)
                 {
-                    while (true)
+                    Sequence[] gating = Volatile.Read(ref _gatingSequences);
+                    if (gating.Length > 0)
                     {
-                        long minGating = long.MaxValue;
-                        for (int i = 0; i < gating.Length; i++)
+                        long minGating = GetMinimumSequence(gating);
+                        if (wrapPoint > minGating)
                         {
-                            long seq = gating[i].Get();
-                            if (seq < minGating) minGating = seq;
+                            Thread.Yield();
+                            continue;
                         }
 
-                        if (wrapPoint <= minGating)
-                        {
-                            _cachedGatingSequence.Set(minGating);
-                            break;
-                        }
-
-                        Thread.Yield();
+                        _cachedGatingSequence.Set(minGating);
+                    }
+                    else
+                    {
+                        _cachedGatingSequence.Set(current);
                     }
                 }
-                else
+
+                if (_nextSequence.CompareAndSet(current, high))
                 {
-                    _cachedGatingSequence.Set(next);
+                    return high;
                 }
             }
+        }
 
-            return next;
+        /// <summary>
+        /// Attempts to claim the next sequence without blocking.
+        /// </summary>
+        public bool TryNext(out long sequence)
+        {
+            while (true)
+            {
+                long current = _nextSequence.Get();
+                long next = current + 1;
+                long wrapPoint = next - _capacity;
+                long cachedGating = _cachedGatingSequence.Get();
+
+                if (wrapPoint > cachedGating || cachedGating > current)
+                {
+                    Sequence[] gating = Volatile.Read(ref _gatingSequences);
+                    if (gating.Length > 0)
+                    {
+                        long minGating = GetMinimumSequence(gating);
+                        if (wrapPoint > minGating)
+                        {
+                            sequence = Sequence.InitialCursorValue;
+                            return false;
+                        }
+
+                        _cachedGatingSequence.Set(minGating);
+                    }
+                    else
+                    {
+                        _cachedGatingSequence.Set(current);
+                    }
+                }
+
+                if (_nextSequence.CompareAndSet(current, next))
+                {
+                    sequence = next;
+                    return true;
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static long GetMinimumSequence(Sequence[] gating)
+        {
+            long minGating = long.MaxValue;
+            for (int i = 0; i < gating.Length; i++)
+            {
+                long seq = gating[i].Get();
+                if (seq < minGating) minGating = seq;
+            }
+            return minGating;
         }
 
         /// <summary>
@@ -341,7 +408,28 @@ namespace ZeroPlatform.Concurrency
         public void Publish(long sequence)
         {
             SetAvailable(sequence);
+            AdvanceCursor();
+        }
 
+        /// <summary>
+        /// Publishes a contiguous batch of sequences <c>[low .. high]</c> and advances the cursor once.
+        /// </summary>
+        public void Publish(long low, long high)
+        {
+            if (high < low)
+                throw new ArgumentOutOfRangeException(nameof(high), "High sequence must be greater than or equal to low sequence.");
+
+            for (long s = low; s <= high; s++)
+            {
+                SetAvailable(s);
+            }
+
+            AdvanceCursor();
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void AdvanceCursor()
+        {
             while (true)
             {
                 long currentCursor = _cursor.Get();
@@ -428,7 +516,7 @@ namespace ZeroPlatform.Concurrency
                 Sequence[] newArr = new Sequence[oldLen + sequences.Length];
                 Array.Copy(_gatingSequences, newArr, oldLen);
                 Array.Copy(sequences, 0, newArr, oldLen, sequences.Length);
-                _gatingSequences = newArr;
+                Volatile.Write(ref _gatingSequences, newArr);
                 _cachedGatingSequence.Set(Sequence.InitialCursorValue);
             }
         }

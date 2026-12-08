@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 
 namespace ZeroPlatform.Concurrency
@@ -9,10 +10,21 @@ namespace ZeroPlatform.Concurrency
     /// </summary>
     public sealed class ZeroDedicatedWorker : IDisposable
     {
+        private const int StateCreated = 0;
+        private const int StateRunning = 1;
+        private const int StateStopping = 2;
+        private const int StateStopped = 3;
+        private const int StateDisposed = 4;
+
         private readonly Thread _thread;
         private readonly Func<bool> _workLoop;
-        private volatile bool _isRunning;
-        private volatile bool _isDisposed;
+        private int _state;
+
+        /// <summary>
+        /// Raised when the worker loop delegate throws an unhandled exception.
+        /// Without a subscriber, the error is written to <see cref="Trace"/>.
+        /// </summary>
+        public event Action<Exception>? WorkItemFaulted;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ZeroDedicatedWorker"/> class.
@@ -35,30 +47,53 @@ namespace ZeroPlatform.Concurrency
         /// <summary>
         /// Gets a value indicating whether the worker thread is actively running.
         /// </summary>
-        public bool IsRunning => _isRunning;
+        public bool IsRunning => Volatile.Read(ref _state) == StateRunning;
 
         /// <summary>
         /// Starts the dedicated worker thread.
         /// </summary>
         public void Start()
         {
-            if (_isDisposed) throw new ObjectDisposedException(nameof(ZeroDedicatedWorker));
-            if (_isRunning) return;
+            int previous = Interlocked.CompareExchange(ref _state, StateRunning, StateCreated);
+            if (previous == StateCreated)
+            {
+                _thread.Start();
+                return;
+            }
 
-            _isRunning = true;
-            _thread.Start();
+            if (previous == StateDisposed)
+                throw new ObjectDisposedException(nameof(ZeroDedicatedWorker));
+
+            if (previous == StateRunning)
+                return;
+
+            throw new InvalidOperationException("Cannot restart a ZeroDedicatedWorker once stopped.");
         }
 
         /// <summary>
         /// Requests worker termination and waits for the thread to exit cleanly.
+        /// Safe to call from within the worker thread itself (requests stop without self-join deadlock).
         /// </summary>
         /// <param name="timeoutMs">Maximum milliseconds to wait for thread join.</param>
-        /// <returns><c>true</c> if the thread exited cleanly; otherwise <c>false</c>.</returns>
+        /// <returns><c>true</c> if the thread exited cleanly (or stop was requested from inside the worker); otherwise <c>false</c>.</returns>
         public bool Stop(int timeoutMs = 2000)
         {
-            if (!_isRunning) return true;
+            while (true)
+            {
+                int current = Volatile.Read(ref _state);
+                if (current == StateCreated || current == StateStopped || current == StateDisposed)
+                    return true;
 
-            _isRunning = false;
+                if (current == StateStopping)
+                    break;
+
+                if (Interlocked.CompareExchange(ref _state, StateStopping, StateRunning) == StateRunning)
+                    break;
+            }
+
+            if (ReferenceEquals(Thread.CurrentThread, _thread))
+                return true;
+
             return _thread.Join(timeoutMs);
         }
 
@@ -67,7 +102,7 @@ namespace ZeroPlatform.Concurrency
             try
             {
                 SpinWait spinner = default;
-                while (_isRunning)
+                while (Volatile.Read(ref _state) == StateRunning)
                 {
                     bool hasWork = _workLoop();
                     if (hasWork)
@@ -83,11 +118,37 @@ namespace ZeroPlatform.Concurrency
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[ZeroDedicatedWorker Error in {_thread.Name}]: {ex}");
+                ReportFault(ex);
             }
             finally
             {
-                _isRunning = false;
+                while (true)
+                {
+                    int current = Volatile.Read(ref _state);
+                    if (current == StateDisposed)
+                        break;
+                    if (Interlocked.CompareExchange(ref _state, StateStopped, current) == current)
+                        break;
+                }
+            }
+        }
+
+        private void ReportFault(Exception ex)
+        {
+            var handler = WorkItemFaulted;
+            if (handler == null)
+            {
+                Trace.TraceError($"[ZeroDedicatedWorker Error in {_thread.Name}]: {ex}");
+                return;
+            }
+
+            try
+            {
+                handler(ex);
+            }
+            catch (Exception handlerEx)
+            {
+                Trace.TraceError($"[ZeroDedicatedWorker] WorkItemFaulted handler threw: {handlerEx}");
             }
         }
 
@@ -96,9 +157,14 @@ namespace ZeroPlatform.Concurrency
         /// </summary>
         public void Dispose()
         {
-            if (_isDisposed) return;
-            _isDisposed = true;
-            Stop();
+            int previous = Interlocked.Exchange(ref _state, StateDisposed);
+            if (previous == StateDisposed)
+                return;
+
+            if ((previous == StateRunning || previous == StateStopping) && !ReferenceEquals(Thread.CurrentThread, _thread))
+            {
+                _thread.Join(2000);
+            }
         }
     }
 }

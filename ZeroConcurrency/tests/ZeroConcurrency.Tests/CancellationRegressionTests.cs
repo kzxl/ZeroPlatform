@@ -230,6 +230,49 @@ namespace ZeroPlatform.Concurrency.Tests
             Assert.Equal("boom", ex.Message);
         }
 
+        [Fact]
+        public async Task CancelledWaiters_PreserveCallerCancellationToken()
+        {
+            var channel = new ZeroChannel<int>(2);
+            Assert.True(channel.TryWrite(1));
+            Assert.True(channel.TryWrite(2));
+
+            using (var ctsRead = new CancellationTokenSource())
+            {
+                var emptyChannel = new ZeroChannel<int>(2);
+                var readTask = emptyChannel.ReadAsync(ctsRead.Token);
+                ctsRead.Cancel();
+                var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await readTask);
+                Assert.Equal(ctsRead.Token, ex.CancellationToken);
+            }
+
+            using (var ctsWrite = new CancellationTokenSource())
+            {
+                var writeTask = channel.WriteAsync(2, ctsWrite.Token);
+                ctsWrite.Cancel();
+                var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await writeTask);
+                Assert.Equal(ctsWrite.Token, ex.CancellationToken);
+            }
+
+            using (var ctsWaitToRead = new CancellationTokenSource())
+            {
+                var emptyChannel = new ZeroChannel<int>(2);
+                var waitTask = emptyChannel.WaitToReadAsync(ctsWaitToRead.Token);
+                ctsWaitToRead.Cancel();
+                var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await waitTask);
+                Assert.Equal(ctsWaitToRead.Token, ex.CancellationToken);
+            }
+
+            using (var ctsEvent = new CancellationTokenSource())
+            {
+                var mre = new AsyncManualResetEvent();
+                var waitMre = mre.WaitAsync(ctsEvent.Token);
+                ctsEvent.Cancel();
+                var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await waitMre);
+                Assert.Equal(ctsEvent.Token, ex.CancellationToken);
+            }
+        }
+
         private static async Task<T> Within<T>(Task<T> task, int seconds = 5)
         {
             if (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(seconds))).ConfigureAwait(false) != task)
