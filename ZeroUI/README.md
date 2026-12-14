@@ -3,7 +3,7 @@
 > **Ultra-High-Performance, Zero-Allocation Industrial UI & Runtime Ecosystem for .NET (WinForms, WPF, .NET 8/9 & Edge)**
 
 [![ZeroPlatform Tier](https://img.shields.io/badge/ZeroPlatform-Tier%205%20(Presentation%20%26%20Apps)-e11d48.svg)](https://github.com/kzxl/ZeroPlatform)
-[![NuGet Version](https://img.shields.io/badge/nuget-v1.17.0-blue.svg)](https://github.com/kzxl/ZeroUI)
+[![NuGet Version](https://img.shields.io/badge/nuget-3.0.0%20published-blue.svg)](https://www.nuget.org/packages/ZeroUI.Core)
 [![GPU Acceleration](https://img.shields.io/badge/GPU%20Acceleration-Direct3D%2011%20%7C%20Direct2D-cyan.svg)](https://github.com/kzxl/ZeroGraphics)
 [![Unit Tests](https://img.shields.io/badge/tests-650%20Core%20passed%20(100%25)-brightgreen.svg)]()
 [![Target Frameworks](https://img.shields.io/badge/targets-netstandard2.0%20%7C%20net462%20%7C%20net8.0--windows-blue.svg)](#-package-matrix)
@@ -90,6 +90,17 @@ To prevent ambiguous reference collisions (`CS0104`) with native WinForms and WP
   * **Instant IDE Discovery:** Simply typing `Z` in the IDE immediately surfaces the complete ZeroUI component palette.
   * **Full Theme Synchronization:** All `Z*` controls automatically inherit `ZeroTheme` dark/light modes, rounded corner styles, and High-DPI scaling.
   * **5-Release Deprecation Wrappers:** Previous class names (`PanelControl`, `GroupControl`, `MenuBarControl`, `SimpleButton`, `TextEdit`, and legacy `Zero*` shims) are retained as backward-compatibility wrappers with `[Obsolete]` warnings and will be maintained across 5 minor release cycles before pruning.
+
+---
+
+## 🧭 Independent Versioning (Tier 5 SSOT)
+
+`ZeroUI` carries its own version line instead of following `ZeroPlatform`:
+
+- **Source of truth**: `<VersionPrefix>` in [`Directory.Build.props`](Directory.Build.props) (`3.1.0`), with `AssemblyVersion` frozen at `3.1.0.0` across the whole `3.x` line.
+- **Release trigger**: push a `ui-v<VersionPrefix>` tag (prereleases: `ui-v<VersionPrefix>-<suffix>`). Platform `v*` tags no longer publish `ZeroUI.*` packages.
+- **Ad-hoc packs**: `-p:UiVersion=X.Y.Z` changes only Tier 5; `-p:PlatformVersion=...` no longer moves Tier 5.
+- **Whole-family lockstep**: all 21 `ZeroUI.*` packages must publish at one version, because `ZeroUI.WinForms` and `ZeroUI.Wpf` pin their cluster packages at the release version. See [`CHANGELOG.md`](CHANGELOG.md) for the `3.0.0` partial-publish defect this scheme prevents.
 
 ---
 
