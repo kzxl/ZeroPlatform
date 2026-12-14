@@ -449,8 +449,14 @@ jobs:
           Write-Host "Excluding ZeroPrimitives.Core and ZeroUI.* (published independently via publish-primitives/publish-ui jobs on primitives-v*/ui-v* tags)."
           $packages = Get-ChildItem -Path ./nupkgs -Filter *.nupkg | Where-Object { $_.Name -notlike 'ZeroPrimitives.Core.*.nupkg' -and $_.Name -notlike 'ZeroUI.*.nupkg' }
           Write-Host "Found $($packages.Count) packages to push."
+          $pushed = 0
           foreach ($pkg in $packages) {
-            Write-Host "Pushing $($pkg.Name)..."
+            Write-Host "Pushing $($pkg.Name) ($($pushed + 1)/$($packages.Count))..."
             dotnet nuget push $pkg.FullName --api-key $apiKey --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Failed to push $($pkg.Name) after $($pushed) of $($packages.Count) packages. The batch is incomplete: re-run this release before consuming these versions."
+              exit $LASTEXITCODE
+            }
+            $pushed++
           }
         shell: pwsh
