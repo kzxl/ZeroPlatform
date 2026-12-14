@@ -1,4 +1,11 @@
 <Project>
+  <!-- Must precede the root import: root Directory.Build.props only assigns VersionPrefix when still empty. -->
+  <PropertyGroup>
+    <VersionPrefix Condition="'$(UiVersion)' != ''">$(UiVersion)</VersionPrefix>
+    <VersionPrefix Condition="'$(VersionPrefix)' == ''">3.1.0</VersionPrefix>
+    <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">3.1.0.0</AssemblyVersion>
+  </PropertyGroup>
+
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup Condition="$(MSBuildProjectName.Contains('Tests')) Or $(MSBuildProjectName.Contains('Benchmarks')) Or $(MSBuildProjectName.Contains('Samples')) Or $(MSBuildProjectName.Contains('Demo'))">

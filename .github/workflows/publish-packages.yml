@@ -5,15 +5,17 @@ on:
     tags:
       - 'v*'
       - 'primitives-v*'
+      - 'ui-v*'
   workflow_dispatch:
     inputs:
       target:
-        description: 'Release target (primitives or platform)'
+        description: 'Release target (primitives, ui or platform)'
         required: true
         type: choice
         default: primitives
         options:
           - primitives
+          - ui
           - platform
       skip_primitives_nuget_check:
         description: 'Skip checking whether ZeroPrimitives.Core version is already published on NuGet.org (platform target only)'
@@ -174,6 +176,209 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
+  publish-ui:
+    name: Build, Test, Pack & Publish ZeroUI
+    runs-on: windows-latest
+    if: github.repository == 'kzxl/ZeroPlatform' && (startsWith(github.ref, 'refs/tags/ui-v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'ui'))
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+
+      - name: Validate Version Consistency
+        shell: pwsh
+        run: |
+          $propsPath = "ZeroUI/Directory.Build.props"
+          $propsContent = Get-Content -Path $propsPath -Raw
+          if ($propsContent -notmatch "<VersionPrefix\s+Condition=""'\$\(VersionPrefix\)' == ''"">([^<]+)</VersionPrefix>") {
+            Write-Error "Could not locate default <VersionPrefix> in $propsPath."
+            exit 1
+          }
+          $versionPrefix = $Matches[1].Trim()
+          Write-Host "Configured ZeroUI VersionPrefix: $versionPrefix"
+          "UI_VERSION_PREFIX=$versionPrefix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $tagName = "${{ github.ref_name }}"
+            $tagVersion = $tagName -replace '^ui-v', ''
+            if ($tagVersion -eq $versionPrefix) {
+              Write-Host "Tag $tagName matches VersionPrefix $versionPrefix."
+            } elseif ($tagVersion -like "$versionPrefix-*") {
+              $suffix = $tagVersion.Substring($versionPrefix.Length + 1)
+              if ([string]::IsNullOrWhiteSpace($suffix)) {
+                Write-Error "Invalid prerelease tag '$tagName'."
+                exit 1
+              }
+              Write-Host "Tag $tagName matches VersionPrefix $versionPrefix with prerelease suffix '$suffix'."
+              "VERSION_SUFFIX=$suffix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            } else {
+              Write-Error "Tag '$tagName' ($tagVersion) does not match VersionPrefix '$versionPrefix' in $propsPath."
+              exit 1
+            }
+          }
+
+      - name: Restore ZeroUI
+        run: dotnet restore ZeroUI/ZeroUI.slnx
+
+      - name: Build ZeroUI (Release)
+        shell: pwsh
+        run: |
+          $buildArgs = @('build', 'ZeroUI/ZeroUI.slnx', '-c', 'Release', '--no-restore')
+          if ($env:VERSION_SUFFIX -and $env:VERSION_SUFFIX.Trim() -ne '') {
+            $buildArgs += "-p:VersionSuffix=$($env:VERSION_SUFFIX.Trim())"
+          }
+          & dotnet @buildArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run ZeroUI Core Tests
+        run: dotnet test ZeroUI/tests/ZeroUI.Core.Tests/ZeroUI.Core.Tests.csproj -c Release --no-build
+
+      - name: Run ZeroUI Desktop Parity Tests
+        run: dotnet test ZeroUI/tests/ZeroUI.Desktop.Tests/ZeroUI.Desktop.Tests.csproj -c Release --no-build
+
+      - name: Pack ZeroUI
+        shell: pwsh
+        run: |
+          $packArgs = @(
+            'pack',
+            'ZeroUI/ZeroUI.slnx',
+            '-c', 'Release',
+            '--no-build',
+            '-o', './nupkgs-ui'
+          )
+          if ($env:VERSION_SUFFIX -and $env:VERSION_SUFFIX.Trim() -ne '') {
+            $packArgs += "-p:VersionSuffix=$($env:VERSION_SUFFIX.Trim())"
+          }
+          & dotnet @packArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify Whole-Family Lockstep
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $packages = @(Get-ChildItem -Path ./nupkgs-ui -Filter 'ZeroUI.*.nupkg')
+          if ($packages.Count -eq 0) {
+            Write-Error "No ZeroUI packages were generated."
+            exit 1
+          }
+          $manifests = New-Object System.Collections.Generic.List[object]
+          foreach ($pkg in $packages) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($pkg.FullName)
+            try {
+              $entry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
+              if (-not $entry) {
+                Write-Error "Missing .nuspec in $($pkg.Name)"
+                exit 1
+              }
+              $reader = New-Object System.IO.StreamReader($entry.Open())
+              try {
+                [xml]$nuspec = $reader.ReadToEnd()
+              } finally {
+                $reader.Dispose()
+              }
+              $meta = $nuspec.package.metadata
+              $deps = @($meta.dependencies.group.dependency) | Where-Object { $_ }
+              $manifests.Add([pscustomobject]@{ Id = $meta.id; Version = $meta.version; Deps = $deps })
+            } finally {
+              $zip.Dispose()
+            }
+          }
+          $available = @{}
+          foreach ($m in $manifests) {
+            $available["$($m.Id)|$($m.Version)"] = $true
+          }
+          $upstream = @{}
+          foreach ($m in $manifests) {
+            foreach ($dep in $m.Deps) {
+              if ($dep.id -like 'ZeroUI*') {
+                if (-not $available.ContainsKey("$($dep.id)|$($dep.version)")) {
+                  Write-Error "Lockstep violation: $($m.Id) requires $($dep.id) $($dep.version), which is not part of this release batch."
+                  exit 1
+                }
+              } elseif ($dep.id -like 'Zero*') {
+                $upstream["$($dep.id)|$($dep.version)"] = $true
+              }
+            }
+          }
+          Write-Host "Verified $($manifests.Count) ZeroUI packages resolve inside the release batch."
+          Set-Content -Path ./ui-upstream-deps.txt -Value @($upstream.Keys) -Encoding utf8
+          if ($env:VERSION_SUFFIX -and $env:VERSION_SUFFIX.Trim() -ne '') {
+            Write-Host "Prerelease build - upstream NuGet.org lookup skipped because suffixed pins are never published."
+            "CHECK_UPSTREAM=false" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          } else {
+            "CHECK_UPSTREAM=true" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          }
+
+      - name: Verify Upstream Subsystems Published on NuGet.org
+        if: env.CHECK_UPSTREAM == 'true'
+        shell: pwsh
+        run: |
+          $pins = @(Get-Content ./ui-upstream-deps.txt | Where-Object { $_.Trim() })
+          if ($pins.Count -eq 0) {
+            Write-Host "No upstream Zero* dependency pins recorded - nothing to verify."
+            exit 0
+          }
+          $missing = @()
+          foreach ($pin in $pins) {
+            $parts = $pin.Split('|')
+            $id = $parts[0].ToLowerInvariant()
+            $version = $parts[1].ToLowerInvariant()
+            $indexUrl = "https://api.nuget.org/v3-flatcontainer/$id/index.json"
+            try {
+              $indexJson = Invoke-RestMethod -Uri $indexUrl -Method Get
+              if ($indexJson.versions -notcontains $version) {
+                $missing += "$($parts[0]) $version"
+              } else {
+                Write-Host "Found $($parts[0]) $version on NuGet.org."
+              }
+            } catch {
+              $missing += "$($parts[0]) $version (feed unavailable)"
+            }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Error "ZeroUI depends on unpublished upstream versions: $($missing -join ', '). Release them first (primitives-v* or v* tag) before tagging ui-v*."
+            exit 1
+          }
+          Write-Host "Verified all $($pins.Count) upstream dependency pins are live on NuGet.org."
+
+      - name: NuGet Login (Trusted Publishing OIDC)
+        id: nuget-login
+        continue-on-error: true
+        uses: NuGet/login@v1
+        with:
+          user: kzxl
+
+      - name: Push ZeroUI Packages to NuGet.org
+        shell: pwsh
+        run: |
+          $apiKey = "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
+          if (-not $apiKey -or $apiKey.Trim() -eq "") {
+            $apiKey = "${{ secrets.NUGET_API_KEY }}"
+          }
+          if (-not $apiKey -or $apiKey.Trim() -eq "") {
+            Write-Error "No valid NuGet credentials found. Please configure NuGet Trusted Publishing for kzxl/ZeroPlatform or provide NUGET_API_KEY secret."
+            exit 1
+          }
+          $packages = @(Get-ChildItem -Path ./nupkgs-ui -Filter 'ZeroUI.*.nupkg')
+          if ($packages.Count -eq 0) {
+            Write-Error "No ZeroUI package found to push."
+            exit 1
+          }
+          Write-Host "Pushing $($packages.Count) ZeroUI packages..."
+          foreach ($pkg in $packages) {
+            dotnet nuget push $pkg.FullName --api-key $apiKey --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
   publish-platform:
     name: Pack and Publish ZeroPlatform to NuGet
     runs-on: windows-latest
@@ -241,8 +446,8 @@ jobs:
             Write-Error "No valid NuGet credentials found. Please configure NuGet Trusted Publishing for kzxl/ZeroPlatform or provide NUGET_API_KEY secret."
             exit 1
           }
-          Write-Host "Excluding ZeroPrimitives.Core (published independently via publish-primitives job on primitives-v* tags)."
-          $packages = Get-ChildItem -Path ./nupkgs -Filter *.nupkg | Where-Object { $_.Name -notlike 'ZeroPrimitives.Core.*.nupkg' }
+          Write-Host "Excluding ZeroPrimitives.Core and ZeroUI.* (published independently via publish-primitives/publish-ui jobs on primitives-v*/ui-v* tags)."
+          $packages = Get-ChildItem -Path ./nupkgs -Filter *.nupkg | Where-Object { $_.Name -notlike 'ZeroPrimitives.Core.*.nupkg' -and $_.Name -notlike 'ZeroUI.*.nupkg' }
           Write-Host "Found $($packages.Count) packages to push."
           foreach ($pkg in $packages) {
             Write-Host "Pushing $($pkg.Name)..."
