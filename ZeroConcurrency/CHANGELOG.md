@@ -4,6 +4,10 @@ All notable changes to `ZeroConcurrency` will be documented in this file.
 
 ## Unreleased
 
+- No changes yet.
+
+## 3.1.0 — 2026-12-14
+
 ### Added
 - `ZeroAsyncLock`: zero-allocation fast-path async mutual exclusion lock with FIFO waiter fairness, token-guarded `Releaser`, and cancellation safety.
 - `ZeroAsyncSemaphore`: zero-allocation fast-path bounded async semaphore with FIFO fairness, finite timeout support, and zero OS handles.
