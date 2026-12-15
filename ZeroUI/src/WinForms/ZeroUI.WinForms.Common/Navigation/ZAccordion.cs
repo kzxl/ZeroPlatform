@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.Collections.Generic;
+using ZeroUI.WinForms.Icons;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -603,9 +604,9 @@ namespace ZeroUI.WinForms.Navigation
             : base(text, glyph, isExpanded) { }
     }
 
-    [Obsolete("Use AccordionControl instead.")]
+    [Obsolete("ZeroAccordion is deprecated and will be removed in 5 release cycles. Please migrate to ZAccordion instead.")]
     [ToolboxItem(false)]
-    public class ZeroAccordion : AccordionControl
+    public class ZeroAccordion : ZAccordion
     {
     }
 

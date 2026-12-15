@@ -548,9 +548,9 @@ namespace ZeroUI.WinForms.Navigation
         public ZeroSideNavEventArgs(SideNavItem item, int index) : base(item, index) { }
     }
 
-    [Obsolete("Use SideNavControl instead.")]
+    [Obsolete("ZeroSideNav is deprecated and will be removed in 5 release cycles. Please migrate to ZSideNav instead.")]
     [ToolboxItem(false)]
-    public class ZeroSideNav : SideNavControl
+    public class ZeroSideNav : ZSideNav
     {
     }
 

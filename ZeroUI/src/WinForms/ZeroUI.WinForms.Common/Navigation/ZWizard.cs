@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.Collections.Generic;
+using ZeroUI.WinForms.Icons;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -11,13 +12,13 @@ using ZeroUI.WinForms.Theme;
 
 namespace ZeroUI.WinForms.Navigation
 {
-    public class WizardPageValidatingEventArgs : CancelEventArgs
+    public class ZWizardPageValidatingEventArgs : CancelEventArgs
     {
         public int PageIndex { get; }
-        public WizardPage Page { get; }
+        public ZWizardPage Page { get; }
         public string? ErrorMessage { get; set; }
 
-        public WizardPageValidatingEventArgs(int pageIndex, WizardPage page)
+        public ZWizardPageValidatingEventArgs(int pageIndex, ZWizardPage page)
         {
             PageIndex = pageIndex;
             Page = page;
@@ -28,21 +29,21 @@ namespace ZeroUI.WinForms.Navigation
     /// Represents an individual step/page container in a ZeroWizard sequence.
     /// </summary>
     [ToolboxItem(false)]
-    public class WizardPage : Panel
+    public class ZWizardPage : Panel
     {
         public string Title { get; set; } = "Step Title";
         public string Subtitle { get; set; } = "Please review and configure this step.";
         public string Icon { get; set; } = "📋";
 
-        public event EventHandler<WizardPageValidatingEventArgs>? ValidatingStep;
+        public event EventHandler<ZWizardPageValidatingEventArgs>? ValidatingStep;
 
-        public WizardPage()
+        public ZWizardPage()
         {
             Dock = DockStyle.Fill;
             BackColor = Color.Transparent;
         }
 
-        public WizardPage(string title, string subtitle = "", string icon = "📋") : this()
+        public ZWizardPage(string title, string subtitle = "", string icon = "📋") : this()
         {
             Title = title;
             Subtitle = subtitle;
@@ -54,7 +55,7 @@ namespace ZeroUI.WinForms.Navigation
             error = null;
             if (ValidatingStep != null)
             {
-                var args = new WizardPageValidatingEventArgs(index, this);
+                var args = new ZWizardPageValidatingEventArgs(index, this);
                 ValidatingStep(this, args);
                 if (args.Cancel)
                 {
@@ -78,7 +79,7 @@ namespace ZeroUI.WinForms.Navigation
     [ToolboxBitmap(typeof(ZeroIcons), "WizardControl.bmp")]
     public class ZWizard : Control
     {
-        private readonly List<WizardPage> _pages = new List<WizardPage>();
+        private readonly List<ZWizardPage> _pages = new List<ZWizardPage>();
         private int _currentStep = 0;
 
         private readonly Panel _headerPanel = new Panel { Dock = DockStyle.Top, Height = 64 };
@@ -95,7 +96,7 @@ namespace ZeroUI.WinForms.Navigation
         public event EventHandler? Cancelled;
 
         [Browsable(false)]
-        public List<WizardPage> Pages => _pages;
+        public List<ZWizardPage> Pages => _pages;
 
         public int CurrentStep
         {
@@ -162,7 +163,7 @@ namespace ZeroUI.WinForms.Navigation
             _btnBack.Location = new Point(_btnNext.Left - _btnBack.Width - 10, top);
         }
 
-        public void AddPage(WizardPage page)
+        public void AddPage(ZWizardPage page)
         {
             if (page == null || _pages.Contains(page)) return;
             _pages.Add(page);
@@ -351,21 +352,42 @@ namespace ZeroUI.WinForms.Navigation
     /// Legacy alias for WizardControl.
     /// Preserved for 100% backward compatibility.
     /// </summary>
-    [Obsolete("ZeroWizard is deprecated. Please use WizardControl instead.")]
+    [Obsolete("ZeroWizard is deprecated and will be removed in 5 release cycles. Please migrate to ZWizard instead.")]
     [ToolboxItem(false)]
-    public class ZeroWizard : WizardControl
+    public class ZeroWizard : ZWizard
     {
     }
 
-    [Obsolete("Use WizardPage instead.")]
+    [Obsolete("ZeroWizardPage is deprecated and will be removed in 5 release cycles. Please migrate to ZWizardPage instead.")]
     [ToolboxItem(false)]
-    public class ZeroWizardPage : WizardPage
+    public class ZeroWizardPage : ZWizardPage
     {
         public ZeroWizardPage() : base() { }
         public ZeroWizardPage(string title, string subtitle = "", string icon = "📋") : base(title, subtitle, icon) { }
     }
 
     #region Backward Compatibility Shims (5-Release Deprecation Policy)
+
+    /// <summary>
+    /// Legacy alias for <see cref="ZWizardPage"/>.
+    /// </summary>
+    [Obsolete("WizardPage is deprecated and will be removed in 5 release cycles. Please migrate to ZWizardPage instead.")]
+    [ToolboxItem(false)]
+    public class WizardPage : ZWizardPage
+    {
+        public WizardPage() : base() { }
+        public WizardPage(string title, string subtitle = "", string icon = "📋") : base(title, subtitle, icon) { }
+    }
+
+    /// <summary>
+    /// Legacy alias for <see cref="ZWizardPageValidatingEventArgs"/>.
+    /// </summary>
+    [Obsolete("WizardPageValidatingEventArgs is deprecated and will be removed in 5 release cycles. Please migrate to ZWizardPageValidatingEventArgs instead.")]
+    [ToolboxItem(false)]
+    public class WizardPageValidatingEventArgs : ZWizardPageValidatingEventArgs
+    {
+        public WizardPageValidatingEventArgs(int pageIndex, ZWizardPage page) : base(pageIndex, page) { }
+    }
 
     /// <summary>
     /// Legacy alias for <see cref="ZWizard"/>.

@@ -313,9 +313,9 @@ namespace ZeroUI.WinForms.Data
         }
     }
 
-    [Obsolete("Use ListViewControl instead.")]
+    [Obsolete("ZeroListView is deprecated and will be removed in 5 release cycles. Please migrate to ZListView instead.")]
     [ToolboxItem(false)]
-    public class ZeroListView : ListViewControl
+    public class ZeroListView : ZListView
     {
     }
 

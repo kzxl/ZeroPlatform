@@ -117,9 +117,9 @@ namespace ZeroUI.Desktop.Tests
             StaTestRunner.Run(() =>
             {
                 using var tree = new TreeList();
-                var node1 = new ZeroTreeNode("Node 1");
-                var node2 = new ZeroTreeNode("Node 2");
-                var node3 = new ZeroTreeNode("Node 3");
+                var node1 = new ZTreeNode("Node 1");
+                var node2 = new ZTreeNode("Node 2");
+                var node3 = new ZTreeNode("Node 3");
 
                 tree.AddNode(node1);
                 tree.AddNode(node2);
@@ -158,7 +158,7 @@ namespace ZeroUI.Desktop.Tests
             StaTestRunner.Run(() =>
             {
                 using var tree = new TreeList();
-                var rootNode = new ZeroTreeNode("Lazy Root")
+                var rootNode = new ZTreeNode("Lazy Root")
                 {
                     IsLazyLoadable = true,
                     HasLoadedChildren = false
@@ -172,8 +172,8 @@ namespace ZeroUI.Desktop.Tests
                 tree.BeforeExpand += (s, e) =>
                 {
                     eventFired = true;
-                    e.Node.AddChild(new ZeroTreeNode("Loaded Child 1"));
-                    e.Node.AddChild(new ZeroTreeNode("Loaded Child 2"));
+                    e.Node.AddChild(new ZTreeNode("Loaded Child 1"));
+                    e.Node.AddChild(new ZTreeNode("Loaded Child 2"));
                 };
 
                 // Trigger lazy load

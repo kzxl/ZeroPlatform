@@ -155,8 +155,8 @@ namespace ZeroUI.WinForms.Data
                 }
             }
 
-            var nodeMap = new Dictionary<string, ZeroTreeNode>(StringComparer.OrdinalIgnoreCase);
-            var parentRelations = new List<(ZeroTreeNode Node, string ParentId)>();
+            var nodeMap = new Dictionary<string, ZTreeNode>(StringComparer.OrdinalIgnoreCase);
+            var parentRelations = new List<(ZTreeNode Node, string ParentId)>();
 
             foreach (DataRow row in table.Rows)
             {
@@ -165,7 +165,7 @@ namespace ZeroUI.WinForms.Data
                 string id = GetRowValue(row, _keyFieldName)?.ToString() ?? string.Empty;
                 string parentId = GetRowValue(row, _parentFieldName)?.ToString() ?? string.Empty;
 
-                var node = new ZeroTreeNode
+                var node = new ZTreeNode
                 {
                     Id = id,
                     Tag = row
@@ -210,8 +210,8 @@ namespace ZeroUI.WinForms.Data
             PropertyInfo[]? cachedProps = null;
             Type? itemType = null;
 
-            var nodeMap = new Dictionary<string, ZeroTreeNode>(StringComparer.OrdinalIgnoreCase);
-            var parentRelations = new List<(ZeroTreeNode Node, string ParentId)>();
+            var nodeMap = new Dictionary<string, ZTreeNode>(StringComparer.OrdinalIgnoreCase);
+            var parentRelations = new List<(ZTreeNode Node, string ParentId)>();
 
             foreach (var item in items)
             {
@@ -241,7 +241,7 @@ namespace ZeroUI.WinForms.Data
                 string id = GetObjectPropertyValue(item, _keyFieldName)?.ToString() ?? string.Empty;
                 string parentId = GetObjectPropertyValue(item, _parentFieldName)?.ToString() ?? string.Empty;
 
-                var node = new ZeroTreeNode
+                var node = new ZTreeNode
                 {
                     Id = id,
                     Tag = item
@@ -279,7 +279,7 @@ namespace ZeroUI.WinForms.Data
             LinkParentChildRelations(parentRelations, nodeMap);
         }
 
-        private void LinkParentChildRelations(List<(ZeroTreeNode Node, string ParentId)> relations, Dictionary<string, ZeroTreeNode> nodeMap)
+        private void LinkParentChildRelations(List<(ZTreeNode Node, string ParentId)> relations, Dictionary<string, ZTreeNode> nodeMap)
         {
             foreach (var (child, pId) in relations)
             {
@@ -303,7 +303,7 @@ namespace ZeroUI.WinForms.Data
             }
         }
 
-        private static bool IsDescendantOf(ZeroTreeNode candidate, ZeroTreeNode target)
+        private static bool IsDescendantOf(ZTreeNode candidate, ZTreeNode target)
         {
             var curr = candidate.Parent;
             while (curr != null)
@@ -360,7 +360,7 @@ namespace ZeroUI.WinForms.Data
         /// <summary>
         /// Manually or programmatically triggers the dynamic lazy loading pipeline for a specific node.
         /// </summary>
-        public void TriggerLazyLoad(ZeroTreeNode node)
+        public void TriggerLazyLoad(ZTreeNode node)
         {
             if (node == null || node.HasLoadedChildren) return;
             var args = new TreeListBeforeExpandEventArgs(node);
@@ -372,14 +372,14 @@ namespace ZeroUI.WinForms.Data
 
     public class TreeListBeforeExpandEventArgs : EventArgs
     {
-        public ZeroTreeNode Node { get; }
+        public ZTreeNode Node { get; }
         public bool Cancel { get; set; }
-        public TreeListBeforeExpandEventArgs(ZeroTreeNode node) => Node = node;
+        public TreeListBeforeExpandEventArgs(ZTreeNode node) => Node = node;
     }
 
     public class TreeListVirtualLoadEventArgs : EventArgs
     {
-        public ZeroTreeNode Node { get; }
-        public TreeListVirtualLoadEventArgs(ZeroTreeNode node) => Node = node;
+        public ZTreeNode Node { get; }
+        public TreeListVirtualLoadEventArgs(ZTreeNode node) => Node = node;
     }
 }

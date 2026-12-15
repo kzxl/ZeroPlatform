@@ -141,9 +141,9 @@ namespace ZeroUI.WinForms.Reporting
             }
         }
 
-        private ZeroTreeNode CreateBookmarkNode(PdfBookmarkModel bm)
+        private ZTreeNode CreateBookmarkNode(PdfBookmarkModel bm)
         {
-            var node = new ZeroTreeNode(bm.Title, "📑", $"Page {bm.PageIndex + 1}")
+            var node = new ZTreeNode(bm.Title, "📑", $"Page {bm.PageIndex + 1}")
             {
                 Tag = bm,
                 IsExpanded = true

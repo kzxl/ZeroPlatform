@@ -1225,8 +1225,9 @@ namespace ZeroUI.WinForms.Docking
             => base.RedockToManager((DockPosition)targetPosition);
     }
 
-    [Obsolete("Use DockManager instead.")]
-    public class ZeroDockManager : DockManager
+    [Obsolete("ZeroDockManager is deprecated and will be removed in 5 release cycles. Please migrate to ZDockManager instead.")]
+    [ToolboxItem(false)]
+    public class ZeroDockManager : ZDockManager
     {
         public void AddPanel(DockPanelControl panel, ZeroDockPosition position)
             => base.AddPanel(panel, (DockPosition)position);

@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.Collections;
+using ZeroUI.WinForms.Icons;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -25,7 +26,7 @@ namespace ZeroUI.WinForms.PivotGrid
     [Description("Multidimensional cross-tab OLAP reporting grid with dynamic grouping, aggregations, and grand totals")]
     [ToolboxBitmap(typeof(ZeroIcons), "PivotGridControl.bmp")]
     [Designer("ZeroUI.WinForms.Design.Data.ZPivotGridDesigner, ZeroUI.WinForms.Design")]
-    public class ZPivotGrid : Control
+    public partial class ZPivotGrid : Control
     {
         private readonly PivotEngine _engine = new PivotEngine();
         private PivotResultModel? _model;
@@ -654,9 +655,9 @@ namespace ZeroUI.WinForms.PivotGrid
     /// <summary>
     /// Backward-compatibility alias for <see cref="ZPivotGrid"/>.
     /// </summary>
-    [Obsolete("ZeroPivotGrid is deprecated. Please use PivotGridControl instead.")]
+    [Obsolete("ZeroPivotGrid is deprecated and will be removed in 5 release cycles. Please migrate to ZPivotGrid instead.")]
     [ToolboxItem(false)]
-    public class ZeroPivotGrid : PivotGridControl
+    public class ZeroPivotGrid : ZPivotGrid
     {
     }
 
