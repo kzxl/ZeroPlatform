@@ -43,6 +43,11 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   `ZGrid.AccessibilityEnabled` switch falls back to the default control object for the whole process. MSAA change
   notifications are not pushed: .NET's WinForms does not expose the notification API publicly, so assistive
   technologies re-query the tree.
+- `ZeroUI.WinForms.Data` `ZGrid` gained a two-level owner-draw layer: `RowStyle` and `CellStyle` recolour a row or
+  a single cell and still let the grid paint it, while `CustomDrawCell`, `CustomDrawColumnHeader`,
+  `CustomDrawGroupRow`, `CustomDrawFooterCell`, `CustomDrawCard` and `CustomDrawEmptySpace` take over a region's
+  interior through `IZGridDrawTarget` and report `Handled`. Gridlines and borders stay with the grid, the event
+  arguments are recycled per frame, and a grid with no handlers pays one null check per region.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
