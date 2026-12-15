@@ -11,6 +11,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 ### Added
 - WinForms `ZTreeList`: `BeginUpdate`/`EndUpdate`, `FindNode`, clipboard TSV copy, CSV export, print preview, layout JSON round-trip.
+- WinForms `ZPivotGrid`: `BeginUpdate`/`EndUpdate`, CSV export, field layout JSON.
+- WinForms editors: `ZImageComboBoxEdit`, `ZMruEdit`, `ZPopupContainerEdit`, `ZMemoExEdit`, `ZCheckedListBox`.
+- WinForms shell: `IUICommand`/`UICommand`, `ZBarManager`, `ZDocumentHost`, `ZRibbon.AddCommand`, `ZLayoutControl` layout JSON export/import.
 - WinForms `ZPropertyGrid`: `ResetSelectedProperty`, expand/collapse all categories, `SetSearchFilter`.
 - `ZSearchLookUpEdit` debounced async suggest helper.
 - WinForms `ZScheduler.SaveLayoutToJson` for view/date snapshot.
