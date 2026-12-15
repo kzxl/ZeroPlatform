@@ -8,6 +8,11 @@
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+  <!-- .NET 10 WinForms designer analyzer (WFO1000) is advisory for custom controls; do not fail Release builds. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
   <PropertyGroup Condition="$(MSBuildProjectName.Contains('Tests')) Or $(MSBuildProjectName.Contains('Benchmarks')) Or $(MSBuildProjectName.Contains('Samples')) Or $(MSBuildProjectName.Contains('Demo'))">
     <IsPackable>false</IsPackable>
   </PropertyGroup>
