@@ -59,6 +59,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   `RefreshHeader`, `RefreshColumnHeaders` and `RefreshCard` take data-source or view indices and repaint only the
   affected geometry, `GetVisualRowForModelRow` exposes the inverse of `GetModelRowIndex` for the current viewport,
   and new `RowCountChanged` / `DataSourceChanged` events report structural change without polling.
+- WinForms `ZGrid` unbound columns: `ZeroColumn.IsUnbound` / `UnboundExpression` (`{FieldName}` placeholders)
+  plus `CustomUnboundColumnData` and `GetModelCellDisplayText`.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
