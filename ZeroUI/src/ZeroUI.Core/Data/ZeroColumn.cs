@@ -22,6 +22,8 @@ namespace ZeroUI.Core.Data
         public string? SummaryFormat { get; set; }
         public GridColumnType ColumnType { get; set; } = GridColumnType.Text;
         public string? Mask { get; set; }
+        public string? AccessibleName { get; set; }
+        public string? AccessibleDescription { get; set; }
         public Func<string, (bool IsValid, string? ErrorMessage)>? CustomValidator { get; set; }
 
         // Advanced Enterprise Extensions

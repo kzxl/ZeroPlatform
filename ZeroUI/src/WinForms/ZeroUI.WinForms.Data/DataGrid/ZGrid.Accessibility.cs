@@ -12,6 +12,18 @@ namespace ZeroUI.WinForms.DataGrid
     /// </summary>
     public partial class ZGrid
     {
+        /// <summary>
+        /// Turns the grid's accessibility tree off process-wide. When false the control exposes only the default
+        /// control accessible object. Set it before any grid handle is created to affect every instance.
+        /// </summary>
+        public static bool AccessibilityEnabled { get; set; } = true;
+
+        private string GetColumnAccessibleName(int columnIndex)
+        {
+            var column = _columns[columnIndex];
+            return string.IsNullOrEmpty(column.AccessibleName) ? column.HeaderText : column.AccessibleName!;
+        }
+
         public int VisibleColumnCount
         {
             get
@@ -55,7 +67,7 @@ namespace ZeroUI.WinForms.DataGrid
             var entry = _groupedMap[visualRow];
             var info = _groupedMap.GetGroupInfo(entry.GroupId);
             string header = (info != null && info.ColumnIndex >= 0 && info.ColumnIndex < _columns.Count)
-                ? _columns[info.ColumnIndex].HeaderText
+                ? GetColumnAccessibleName(info.ColumnIndex)
                 : "Group";
             return $"{header}: {info?.GroupKey ?? string.Empty} ({info?.TotalDataRowCount ?? 0} items)";
         }
@@ -178,7 +190,12 @@ namespace ZeroUI.WinForms.DataGrid
             return -1;
         }
 
-        protected override AccessibleObject CreateAccessibilityInstance() => new GridAccessibleObject(this);
+        protected override AccessibleObject CreateAccessibilityInstance()
+        {
+            return AccessibilityEnabled
+                ? new GridAccessibleObject(this)
+                : base.CreateAccessibilityInstance();
+        }
 
         private sealed class GridAccessibleObject : Control.ControlAccessibleObject
         {
@@ -270,7 +287,8 @@ namespace ZeroUI.WinForms.DataGrid
 
             public override AccessibleObject? Parent => _parent;
             public override AccessibleRole Role => AccessibleRole.ColumnHeader;
-            public override string? Name => _grid._columns[_column].HeaderText;
+            public override string? Name => _grid.GetColumnAccessibleName(_column);
+            public override string? Description => _grid._columns[_column].AccessibleDescription;
             public override Rectangle Bounds => _grid.ToScreenRect(_grid.GetHeaderClientRect(_column));
             public override AccessibleStates State => AccessibleStates.Focusable;
         }
@@ -347,7 +365,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 get
                 {
-                    string header = _grid._columns[_column].HeaderText;
+                    string header = _grid.GetColumnAccessibleName(_column);
                     string value = _grid.GetCellText(_row, _column);
                     return string.IsNullOrEmpty(header) ? value : $"{header}: {value}";
                 }
@@ -366,6 +384,8 @@ namespace ZeroUI.WinForms.DataGrid
                     }
                 }
             }
+
+            public override string? Description => _grid._columns[_column].AccessibleDescription;
 
             public override Rectangle Bounds => _grid.ToScreenRect(_grid.GetCellClientRect(_row, _column));
 
