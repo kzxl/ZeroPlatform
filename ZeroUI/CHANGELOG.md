@@ -33,6 +33,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   mutation, and a refresh requested during an in-flight async sort is replayed when that sort
   lands. Non-`IList` enumerables (LINQ projections) are mirrored into a typed `List<T>` and
   re-evaluated on refresh. `SetDataSource` overloads keep their previous behavior.
+- WinForms `ZGrid` unbound columns: `ZeroColumn.IsUnbound` / `UnboundExpression` (`{FieldName}` placeholders)
+  plus `CustomUnboundColumnData` and `GetModelCellDisplayText`.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`

@@ -564,7 +564,7 @@ namespace ZeroUI.WinForms.DataGrid
             _groupedMap.BuildGroups(totalRows, columnIndices, (modelRow, colIdx) =>
             {
                 CellValueBuffer buf = new CellValueBuffer();
-                _dataSource.GetCellValue(modelRow, colIdx, ref buf);
+                GetCellValueResolved(modelRow, colIdx, ref buf);
                 return buf.Text.ToString();
             });
 
@@ -593,7 +593,7 @@ namespace ZeroUI.WinForms.DataGrid
                 _groupedMap.CalculateSummaries(_groupSummaries, (modelRow, colIdx) =>
                 {
                     CellValueBuffer buf = new CellValueBuffer();
-                    _dataSource.GetCellValue(modelRow, colIdx, ref buf);
+                    GetCellValueResolved(modelRow, colIdx, ref buf);
                     var s = buf.Text.ToString();
                     if (double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double val)) return val;
                     if (double.TryParse(s, NumberStyles.Any, CultureInfo.CurrentCulture, out double val2)) return val2;
@@ -1043,7 +1043,7 @@ namespace ZeroUI.WinForms.DataGrid
                         int c = active[i].Key;
                         string filter = active[i].Value;
                         buf.Reset();
-                        _dataSource.GetCellValue(mRow, c, ref buf);
+                        GetCellValueResolved(mRow, c, ref buf);
                         string cellText = buf.Text.ToString();
                         if (!MatchesFilter(cellText, filter))
                         {
@@ -1204,7 +1204,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (_dataSource is IZeroEditableSource editable && !editable.IsCellEditable(modelRow, colIndex)) return;
 
             CellValueBuffer buf = new CellValueBuffer();
-            _dataSource.GetCellValue(modelRow, colIndex, ref buf);
+            GetCellValueResolved(modelRow, colIndex, ref buf);
             bool isTrue = IsTruthy(buf.Text);
             string curVal = buf.Text.ToString();
             string newVal = isTrue ? "false" : "true";
@@ -1213,7 +1213,11 @@ namespace ZeroUI.WinForms.DataGrid
             CellValidating?.Invoke(this, validatingArgs);
             if (!validatingArgs.Cancel)
             {
-                if (_dataSource is IZeroEditableSource editableSrc)
+                if (colIndex >= 0 && colIndex < _columns.Count && _columns[colIndex].IsUnbound)
+                {
+                    SetUnboundCellValue(modelRow, colIndex, newVal);
+                }
+                else if (_dataSource is IZeroEditableSource editableSrc)
                 {
                     editableSrc.SetCellValue(modelRow, colIndex, newVal);
                 }
@@ -1283,7 +1287,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 int modelRow = _rowIndexMap[r];
                 buf.Reset();
-                _dataSource.GetCellValue(modelRow, columnIndex, ref buf);
+                GetCellValueResolved(modelRow, columnIndex, ref buf);
                 string txt = buf.Text.ToString();
                 if (!string.IsNullOrEmpty(txt))
                 {
@@ -2133,7 +2137,7 @@ namespace ZeroUI.WinForms.DataGrid
                                 cellBuffer.BackColor = rowBg;
                                 cellBuffer.Alignment = _columns[c].Alignment;
 
-                                _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                                GetCellValueResolved(modelRow, c, ref cellBuffer);
 
                                 RECT cellRect = new RECT(Math.Max(pinnedW, unpinnedX), currentY, Math.Min(width, unpinnedX + colW), currentY + _rowHeight);
 
@@ -2163,7 +2167,7 @@ namespace ZeroUI.WinForms.DataGrid
                                     if (prevModelRow >= 0)
                                     {
                                         CellValueBuffer prevBuf = new CellValueBuffer();
-                                        _dataSource.GetCellValue(prevModelRow, c, ref prevBuf);
+                                        GetCellValueResolved(prevModelRow, c, ref prevBuf);
                                         if (cellBuffer.Text.SequenceEqual(prevBuf.Text)) isMergedWithPrevious = true;
                                     }
                                 }
@@ -2255,7 +2259,7 @@ namespace ZeroUI.WinForms.DataGrid
                             cellBuffer.BackColor = rowBg;
                             cellBuffer.Alignment = _columns[c].Alignment;
 
-                            _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                            GetCellValueResolved(modelRow, c, ref cellBuffer);
 
                             RECT cellRect = new RECT(pinnedX, currentY, pinnedX + colW, currentY + _rowHeight);
 
@@ -2285,7 +2289,7 @@ namespace ZeroUI.WinForms.DataGrid
                                 if (prevModelRow >= 0)
                                 {
                                     CellValueBuffer prevBuf = new CellValueBuffer();
-                                    _dataSource.GetCellValue(prevModelRow, c, ref prevBuf);
+                                    GetCellValueResolved(prevModelRow, c, ref prevBuf);
                                     if (cellBuffer.Text.SequenceEqual(prevBuf.Text)) isMergedWithPrevious = true;
                                 }
                             }
@@ -2365,9 +2369,9 @@ namespace ZeroUI.WinForms.DataGrid
                                         if (nextMRow >= 0)
                                         {
                                             CellValueBuffer nextBuf = new CellValueBuffer();
-                                            _dataSource.GetCellValue(nextMRow, c, ref nextBuf);
+                                            GetCellValueResolved(nextMRow, c, ref nextBuf);
                                             cellBuffer.Reset();
-                                            _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                                            GetCellValueResolved(modelRow, c, ref cellBuffer);
                                             if (cellBuffer.Text.SequenceEqual(nextBuf.Text)) mergesNext = true;
                                         }
                                     }
@@ -2409,9 +2413,9 @@ namespace ZeroUI.WinForms.DataGrid
                                         if (nextMRow >= 0)
                                         {
                                             CellValueBuffer nextBuf = new CellValueBuffer();
-                                            _dataSource.GetCellValue(nextMRow, c, ref nextBuf);
+                                            GetCellValueResolved(nextMRow, c, ref nextBuf);
                                             cellBuffer.Reset();
-                                            _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                                            GetCellValueResolved(modelRow, c, ref cellBuffer);
                                             if (cellBuffer.Text.SequenceEqual(nextBuf.Text)) mergesNext = true;
                                         }
                                     }
@@ -2765,7 +2769,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (firstVisibleCol >= 0)
                 {
                     cellBuffer.Reset();
-                    _dataSource.GetCellValue(modelRow, firstVisibleCol, ref cellBuffer);
+                    GetCellValueResolved(modelRow, firstVisibleCol, ref cellBuffer);
                     RECT titleRect = new RECT(cx + 10, fieldY, cx + cw - 10, fieldY + textHeight + 2);
                     _dibSection.DrawText(cellBuffer.Text, ref titleRect, isSelected ? 0x00FFFFFFu : titleColor, CellAlignment.Left, textHeight);
                     fieldY += textHeight + 6;
@@ -2784,7 +2788,7 @@ namespace ZeroUI.WinForms.DataGrid
                     if (fieldY + textHeight > maxFieldY) break;
 
                     cellBuffer.Reset();
-                    _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                    GetCellValueResolved(modelRow, c, ref cellBuffer);
 
                     if (_viewType == GridViewType.TileView && fieldCount >= 2) break;
 
@@ -3718,7 +3722,7 @@ namespace ZeroUI.WinForms.DataGrid
                 for (int i = 0; i < sampleCount; i++)
                 {
                     int modelRow = _rowIndexMap[i];
-                    _dataSource.GetCellValue(modelRow, columnIndex, ref buf);
+                    GetCellValueResolved(modelRow, columnIndex, ref buf);
                     if (buf.Text.Length > 0)
                     {
                         int w = TextRenderer.MeasureText(buf.Text.ToString(), Font).Width + 24;
@@ -4034,7 +4038,7 @@ namespace ZeroUI.WinForms.DataGrid
                         if (c < 0 || c >= _columns.Count || !_columns[c].IsVisible) continue;
                         if (!bFirstCol) bsb.Append('\t');
                         bbuf.Reset();
-                        _dataSource.GetCellValue(modelRow, c, ref bbuf);
+                        GetCellValueResolved(modelRow, c, ref bbuf);
                         bsb.Append(bbuf.Text.ToString());
                         bFirstCol = false;
                     }
@@ -4093,7 +4097,7 @@ namespace ZeroUI.WinForms.DataGrid
                     if (!_columns[c].IsVisible) continue;
                     if (!firstCol) sb.Append('\t');
                     buf.Reset();
-                    _dataSource.GetCellValue(modelRow, c, ref buf);
+                    GetCellValueResolved(modelRow, c, ref buf);
                     sb.Append(buf.Text.ToString());
                     firstCol = false;
                 }
@@ -4185,7 +4189,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (modelRow >= 0)
                 {
                     buf.Reset();
-                    _dataSource.GetCellValue(modelRow, columnIndex, ref buf);
+                    GetCellValueResolved(modelRow, columnIndex, ref buf);
                     string val = buf.Text.ToString();
                     distinctValues.Add(string.IsNullOrEmpty(val) ? "(Blanks)" : val);
                     if (distinctValues.Count >= 1000) break;
@@ -4232,7 +4236,7 @@ namespace ZeroUI.WinForms.DataGrid
                 foreach (var kvp in _columnValueFilters)
                 {
                     buf.Reset();
-                    _dataSource.GetCellValue(modelRow, kvp.Key, ref buf);
+                    GetCellValueResolved(modelRow, kvp.Key, ref buf);
                     string val = buf.Text.ToString();
                     if (string.IsNullOrEmpty(val)) val = "(Blanks)";
                     if (!kvp.Value.Contains(val))
@@ -4675,7 +4679,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (modelRow < 0) return string.Empty;
 
             CellValueBuffer buf = new CellValueBuffer();
-            _dataSource.GetCellValue(modelRow, colIndex, ref buf);
+            GetCellValueResolved(modelRow, colIndex, ref buf);
             return buf.Text.ToString();
         }
 
@@ -4750,7 +4754,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (rect.Width <= 0 || rect.Height <= 0) return;
 
             CellValueBuffer buf = new CellValueBuffer();
-            _dataSource.GetCellValue(modelRow, colIndex, ref buf);
+            GetCellValueResolved(modelRow, colIndex, ref buf);
             string val = buf.Text.ToString();
 
             var showingArgs = new CellEditorShowingEventArgs(visualRow, modelRow, colIndex);
@@ -4919,7 +4923,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (modelRow >= 0)
                 {
                     CellValueBuffer buf = new CellValueBuffer();
-                    _dataSource.GetCellValue(modelRow, colIndex, ref buf);
+                    GetCellValueResolved(modelRow, colIndex, ref buf);
                     string oldText = buf.Text.ToString();
 
                     if (oldText != newText)
@@ -5126,7 +5130,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 int mRow = isIdentity ? i : _rowIndexMap[i];
                 buf.Reset();
-                _dataSource.GetCellValue(mRow, colIndex, ref buf);
+                GetCellValueResolved(mRow, colIndex, ref buf);
                 string s = buf.Text.ToString();
                 if (double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double val) ||
                     double.TryParse(s.Replace(",", ""), NumberStyles.Any, CultureInfo.InvariantCulture, out val))

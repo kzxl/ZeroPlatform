@@ -37,6 +37,18 @@ namespace ZeroUI.Core.Data
         public int BandRowSpan { get; set; } = 1;
         public object? ColumnEdit { get; set; }
 
+        /// <summary>
+        /// When true the grid does not read this column from the bound source; use
+        /// <see cref="UnboundExpression"/> and/or the host's CustomUnboundColumnData handler.
+        /// </summary>
+        public bool IsUnbound { get; set; }
+
+        /// <summary>
+        /// Optional simple expression for unbound display text. Supports literal text and
+        /// <c>{FieldName}</c> placeholders resolved from sibling bound columns of the same row.
+        /// </summary>
+        public string? UnboundExpression { get; set; }
+
         public ZeroColumn() { }
 
         public ZeroColumn(string headerText, int width = 100, CellAlignment alignment = CellAlignment.Left)
