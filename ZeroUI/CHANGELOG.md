@@ -9,6 +9,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 ## Unreleased
 
+### Changed
+- Normalized WinForms control naming to canonical `Z*` prefix; `Zero*` / unprefixed aliases are obsolete shims that inherit `Z*` directly (`ZTreeNode`, `ZPivotGrid`, `ZPropertyGrid`, `ZListView`, `ZGridLookupEdit`, `ZWizard`/`ZWizardPage`, dock/nav shims, etc.).
+
 - Add `ExportToPdfAsync` for WinForms `ZGrid` / `GridExporter` (headers + row text via Core `PdfSimpleWriter`).
 - WinForms grid repository matrix: `RepositoryItemProgressBar`, `ButtonEdit`, `MemoEdit`, `ImageComboBox`, `Sparkline`, `HyperLinkEdit`, `TokenEdit`, `ColorEdit`.
 

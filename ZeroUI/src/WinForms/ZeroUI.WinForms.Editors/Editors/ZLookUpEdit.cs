@@ -734,9 +734,9 @@ namespace ZeroUI.WinForms.Editors
     /// <summary>
     /// Backward-compatibility alias for <see cref="ZLookUpEdit"/>.
     /// </summary>
-    [Obsolete("ZeroLookup is deprecated. Use LookUpEdit instead.")]
+    [Obsolete("ZeroLookup is deprecated and will be removed in 5 release cycles. Please migrate to ZLookUpEdit instead.")]
     [ToolboxItem(false)]
-    public class ZeroLookup : LookUpEdit
+    public class ZeroLookup : ZLookUpEdit
     {
     }
 

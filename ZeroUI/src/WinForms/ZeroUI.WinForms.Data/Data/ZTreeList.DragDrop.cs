@@ -16,18 +16,18 @@ namespace ZeroUI.WinForms.Data
 
     public class TreeListBeforeDragEventArgs : CancelEventArgs
     {
-        public ZeroTreeNode Node { get; }
-        public TreeListBeforeDragEventArgs(ZeroTreeNode node) => Node = node;
+        public ZTreeNode Node { get; }
+        public TreeListBeforeDragEventArgs(ZTreeNode node) => Node = node;
     }
 
     public class TreeListDragOverEventArgs : EventArgs
     {
-        public ZeroTreeNode DragNode { get; }
-        public ZeroTreeNode TargetNode { get; }
+        public ZTreeNode DragNode { get; }
+        public ZTreeNode TargetNode { get; }
         public TreeListDropPosition Position { get; set; }
         public DragDropEffects Effect { get; set; } = DragDropEffects.Move;
 
-        public TreeListDragOverEventArgs(ZeroTreeNode dragNode, ZeroTreeNode targetNode, TreeListDropPosition position)
+        public TreeListDragOverEventArgs(ZTreeNode dragNode, ZTreeNode targetNode, TreeListDropPosition position)
         {
             DragNode = dragNode;
             TargetNode = targetNode;
@@ -37,11 +37,11 @@ namespace ZeroUI.WinForms.Data
 
     public class TreeListAfterDropEventArgs : EventArgs
     {
-        public ZeroTreeNode DragNode { get; }
-        public ZeroTreeNode TargetNode { get; }
+        public ZTreeNode DragNode { get; }
+        public ZTreeNode TargetNode { get; }
         public TreeListDropPosition Position { get; }
 
-        public TreeListAfterDropEventArgs(ZeroTreeNode dragNode, ZeroTreeNode targetNode, TreeListDropPosition position)
+        public TreeListAfterDropEventArgs(ZTreeNode dragNode, ZTreeNode targetNode, TreeListDropPosition position)
         {
             DragNode = dragNode;
             TargetNode = targetNode;
@@ -76,13 +76,13 @@ namespace ZeroUI.WinForms.Data
                 return;
             }
 
-            if (drgevent.Data == null || !drgevent.Data.GetDataPresent(typeof(ZeroTreeNode)))
+            if (drgevent.Data == null || !drgevent.Data.GetDataPresent(typeof(ZTreeNode)))
             {
                 drgevent.Effect = DragDropEffects.None;
                 return;
             }
 
-            var dragNode = drgevent.Data.GetData(typeof(ZeroTreeNode)) as ZeroTreeNode;
+            var dragNode = drgevent.Data.GetData(typeof(ZTreeNode)) as ZTreeNode;
             if (dragNode == null)
             {
                 drgevent.Effect = DragDropEffects.None;
@@ -140,12 +140,12 @@ namespace ZeroUI.WinForms.Data
         protected override void OnDragDrop(DragEventArgs drgevent)
         {
             base.OnDragDrop(drgevent);
-            if (!_allowDragDrop || drgevent.Data == null || !drgevent.Data.GetDataPresent(typeof(ZeroTreeNode)))
+            if (!_allowDragDrop || drgevent.Data == null || !drgevent.Data.GetDataPresent(typeof(ZTreeNode)))
             {
                 return;
             }
 
-            var dragNode = drgevent.Data.GetData(typeof(ZeroTreeNode)) as ZeroTreeNode;
+            var dragNode = drgevent.Data.GetData(typeof(ZTreeNode)) as ZTreeNode;
             var targetNode = _dropTargetNode;
             var pos = _dropPosition;
 
@@ -159,7 +159,7 @@ namespace ZeroUI.WinForms.Data
             Invalidate();
         }
 
-        private bool CanDropNode(ZeroTreeNode dragNode, ZeroTreeNode targetNode, TreeListDropPosition pos)
+        private bool CanDropNode(ZTreeNode dragNode, ZTreeNode targetNode, TreeListDropPosition pos)
         {
             if (dragNode == null || targetNode == null) return false;
             if (dragNode == targetNode) return false;
@@ -170,7 +170,7 @@ namespace ZeroUI.WinForms.Data
             return true;
         }
 
-        private void ExecuteDrop(ZeroTreeNode dragNode, ZeroTreeNode targetNode, TreeListDropPosition pos)
+        private void ExecuteDrop(ZTreeNode dragNode, ZTreeNode targetNode, TreeListDropPosition pos)
         {
             // 1. Remove from old parent
             var oldParent = dragNode.Parent;

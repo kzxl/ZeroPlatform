@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.Collections.Generic;
+using ZeroUI.WinForms.Icons;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -21,7 +22,7 @@ namespace ZeroUI.WinForms.Data
     [DefaultEvent("PropertyValueChanged")]
     [Description("Enterprise property inspector with categories, search filter, and in-place editors")]
     [ToolboxBitmap(typeof(ZeroIcons), "ZeroPropertyGrid.bmp")]
-    public class ZPropertyGrid : Control
+    public partial class ZPropertyGrid : Control
     {
         private readonly PropertyModel _model = new PropertyModel();
         private readonly Panel _searchPanel;
@@ -283,9 +284,9 @@ namespace ZeroUI.WinForms.Data
     /// Legacy alias for <see cref="ZPropertyGrid"/>.
     /// Preserved for backward compatibility.
     /// </summary>
-    [Obsolete("ZeroPropertyGrid is deprecated. Please use PropertyGridControl instead.")]
+    [Obsolete("ZeroPropertyGrid is deprecated and will be removed in 5 release cycles. Please migrate to ZPropertyGrid instead.")]
     [ToolboxItem(false)]
-    public class ZeroPropertyGrid : PropertyGridControl
+    public class ZeroPropertyGrid : ZPropertyGrid
     {
     }
 

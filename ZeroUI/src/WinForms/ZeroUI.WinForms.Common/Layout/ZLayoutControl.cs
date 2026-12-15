@@ -115,7 +115,7 @@ namespace ZeroUI.WinForms.Layout
     [Category("ZeroUI - Layout")]
     [Description("Automated form layout builder with smart label-control binding, responsive columns, and collapsible groups.")]
     [ToolboxBitmap(typeof(ZeroIcons), "ZeroTablePanel.bmp")]
-    public class ZLayoutControl : Panel
+    public partial class ZLayoutControl : Panel
     {
         private readonly List<LayoutControlGroup> _groups = new List<LayoutControlGroup>();
 

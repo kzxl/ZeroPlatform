@@ -45,7 +45,7 @@ namespace ZeroUI.WinForms.Editors
         private string _parentMember = "ParentId";
 
         private object? _dataSource;
-        private ZeroTreeNode? _selectedNode;
+        private ZTreeNode? _selectedNode;
         private object? _selectedValue;
         private string _selectedText = string.Empty;
 
@@ -275,7 +275,7 @@ namespace ZeroUI.WinForms.Editors
         }
 
         [Browsable(false)]
-        public ZeroTreeNode? SelectedNode
+        public ZTreeNode? SelectedNode
         {
             get => _selectedNode;
             set
@@ -325,7 +325,7 @@ namespace ZeroUI.WinForms.Editors
         public ZTreeList InnerTree => _treeList;
 
         [Browsable(false)]
-        public List<ZeroTreeNode> Nodes => _treeList.Nodes;
+        public List<ZTreeNode> Nodes => _treeList.Nodes;
 
         [Category("ZeroUI - Appearance")]
         [Description("Dropdown popup width.")]
@@ -383,8 +383,8 @@ namespace ZeroUI.WinForms.Editors
             _treeList.ClearNodes();
             if (items == null) return;
 
-            var nodeMap = new Dictionary<string, ZeroTreeNode>(StringComparer.OrdinalIgnoreCase);
-            var parentRelations = new List<(ZeroTreeNode Node, string ParentId)>();
+            var nodeMap = new Dictionary<string, ZTreeNode>(StringComparer.OrdinalIgnoreCase);
+            var parentRelations = new List<(ZTreeNode Node, string ParentId)>();
 
             foreach (var item in items)
             {
@@ -395,7 +395,7 @@ namespace ZeroUI.WinForms.Editors
                 string text = GetPropertyValueCaseInsensitive(item, _displayMember)?.ToString() ?? id;
                 object? val = GetPropertyValueCaseInsensitive(item, _valueMember);
 
-                var node = new ZeroTreeNode(text)
+                var node = new ZTreeNode(text)
                 {
                     Id = id,
                     Tag = val ?? item
@@ -438,8 +438,8 @@ namespace ZeroUI.WinForms.Editors
             _treeList.ClearNodes();
             if (table == null || table.Rows.Count == 0) return;
 
-            var nodeMap = new Dictionary<string, ZeroTreeNode>(StringComparer.OrdinalIgnoreCase);
-            var parentRelations = new List<(ZeroTreeNode Node, string ParentId)>();
+            var nodeMap = new Dictionary<string, ZTreeNode>(StringComparer.OrdinalIgnoreCase);
+            var parentRelations = new List<(ZTreeNode Node, string ParentId)>();
 
             foreach (DataRow row in table.Rows)
             {
@@ -448,7 +448,7 @@ namespace ZeroUI.WinForms.Editors
                 string text = GetRowValueCaseInsensitive(row, _displayMember)?.ToString() ?? id;
                 object? val = GetRowValueCaseInsensitive(row, _valueMember);
 
-                var node = new ZeroTreeNode(text)
+                var node = new ZTreeNode(text)
                 {
                     Id = id,
                     Tag = val ?? id
@@ -514,7 +514,7 @@ namespace ZeroUI.WinForms.Editors
             _lblStatus.Text = $"Nodes: {total} | Selected: {(_selectedNode != null ? _selectedNode.Text : "None")}";
         }
 
-        private static int CountNodes(IEnumerable<ZeroTreeNode> nodes)
+        private static int CountNodes(IEnumerable<ZTreeNode> nodes)
         {
             int count = 0;
             foreach (var node in nodes)
@@ -553,7 +553,7 @@ namespace ZeroUI.WinForms.Editors
             }
         }
 
-        private ZeroTreeNode? FindNodeByValue(IEnumerable<ZeroTreeNode> nodes, object val)
+        private ZTreeNode? FindNodeByValue(IEnumerable<ZTreeNode> nodes, object val)
         {
             string valStr = val.ToString() ?? string.Empty;
             foreach (var n in nodes)
@@ -591,7 +591,7 @@ namespace ZeroUI.WinForms.Editors
             _isModified = false;
         }
 
-        private void OnTreeNodeSelected(object? sender, ZeroTreeNode node)
+        private void OnTreeNodeSelected(object? sender, ZTreeNode node)
         {
             if (_readOnly) return;
             SelectedNode = node;

@@ -20,7 +20,7 @@ namespace ZeroUI.Desktop.Tests
                 colPrice.SummaryType = TreeListSummaryType.Sum;
                 colQty.SummaryType = TreeListSummaryType.Average;
 
-                var root = new ZeroTreeNode("Assembly");
+                var root = new ZTreeNode("Assembly");
                 root["Price"] = 0m;
                 root["Qty"] = 10;
 
@@ -62,7 +62,7 @@ namespace ZeroUI.Desktop.Tests
                 //     Leaf 1B: 70
                 //   Branch 2
                 //     Leaf 2A: 100
-                var root = new ZeroTreeNode("Project");
+                var root = new ZTreeNode("Project");
                 var branch1 = root.AddChild("Sub-phase 1");
                 var leaf1A = branch1.AddChild("Task 1A");
                 leaf1A["Cost"] = 50m;
@@ -101,7 +101,7 @@ namespace ZeroUI.Desktop.Tests
                 tree.AllowInPlaceEditing = true;
                 tree.ShowFooter = true;
 
-                var parent = new ZeroTreeNode("Parent Task");
+                var parent = new ZTreeNode("Parent Task");
                 var child1 = parent.AddChild("Child 1");
                 child1["Cost"] = 100m;
                 var child2 = parent.AddChild("Child 2");
@@ -154,9 +154,9 @@ namespace ZeroUI.Desktop.Tests
                 var colName = tree.AddColumn("Name", "Name", 120);
                 tree.AllowDragDrop = true;
 
-                var root1 = new ZeroTreeNode("Root 1");
+                var root1 = new ZTreeNode("Root 1");
                 var child1 = root1.AddChild("Child 1");
-                var root2 = new ZeroTreeNode("Root 2");
+                var root2 = new ZTreeNode("Root 2");
 
                 tree.AddNode(root1);
                 tree.AddNode(root2);

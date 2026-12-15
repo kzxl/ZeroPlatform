@@ -59,7 +59,7 @@ namespace ZeroUI.WinForms.Data
     /// <summary>
     /// Represents a hierarchical node within the ZeroTreeList control.
     /// </summary>
-    public class ZeroTreeNode
+    public class ZTreeNode
     {
         private readonly Dictionary<string, object?> _cellValues = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
 
@@ -75,8 +75,8 @@ namespace ZeroUI.WinForms.Data
         public bool HasLoadedChildren { get; set; } = true;
         public bool IsLazyLoadable { get; set; } = false;
 
-        public ZeroTreeNode? Parent { get; internal set; }
-        public List<ZeroTreeNode> Children { get; } = new List<ZeroTreeNode>();
+        public ZTreeNode? Parent { get; internal set; }
+        public List<ZTreeNode> Children { get; } = new List<ZTreeNode>();
 
         internal Rectangle RowBounds;
         internal Rectangle ChevronBounds;
@@ -91,9 +91,9 @@ namespace ZeroUI.WinForms.Data
         public void SetValue(string columnName, object? value) => this[columnName] = value;
         public object? GetValue(string columnName) => this[columnName];
 
-        public ZeroTreeNode() { }
+        public ZTreeNode() { }
 
-        public ZeroTreeNode(string text, string icon = "", string subText = "")
+        public ZTreeNode(string text, string icon = "", string subText = "")
         {
             Text = text;
             Icon = icon;
@@ -117,16 +117,16 @@ namespace ZeroUI.WinForms.Data
 
         public bool HasChildren => Children.Count > 0 || (IsLazyLoadable && !HasLoadedChildren);
 
-        public ZeroTreeNode AddChild(ZeroTreeNode child)
+        public ZTreeNode AddChild(ZTreeNode child)
         {
             child.Parent = this;
             Children.Add(child);
             return child;
         }
 
-        public ZeroTreeNode AddChild(string text, string icon = "", string subText = "")
+        public ZTreeNode AddChild(string text, string icon = "", string subText = "")
         {
-            var child = new ZeroTreeNode(text, icon, subText) { Parent = this };
+            var child = new ZTreeNode(text, icon, subText) { Parent = this };
             Children.Add(child);
             return child;
         }
@@ -209,8 +209,8 @@ namespace ZeroUI.WinForms.Data
     [Designer("ZeroUI.WinForms.Design.Data.ZTreeListDesigner, ZeroUI.WinForms.Design")]
     public partial class ZTreeList : Control
     {
-        private readonly List<ZeroTreeNode> _nodes = new List<ZeroTreeNode>();
-        private readonly List<ZeroTreeNode> _visibleNodes = new List<ZeroTreeNode>();
+        private readonly List<ZTreeNode> _nodes = new List<ZTreeNode>();
+        private readonly List<ZTreeNode> _visibleNodes = new List<ZTreeNode>();
         private readonly List<TreeListColumn> _columns = new List<TreeListColumn>();
 
         private int _rowHeight = 34;
@@ -227,32 +227,32 @@ namespace ZeroUI.WinForms.Data
         private int _hoveredColumnIndex = -1;
         private bool _hoveredOnDivider = false;
 
-        private ZeroTreeNode? _selectedNode;
-        private ZeroTreeNode? _hoveredNode;
+        private ZTreeNode? _selectedNode;
+        private ZTreeNode? _hoveredNode;
         private bool _hoveredOnChevron = false;
         private bool _hoveredOnCheck = false;
 
         private TreeListSelectionMode _selectionMode = TreeListSelectionMode.Single;
-        private readonly List<ZeroTreeNode> _selectedNodes = new List<ZeroTreeNode>();
+        private readonly List<ZTreeNode> _selectedNodes = new List<ZTreeNode>();
 
         private bool _allowInPlaceEditing = false;
-        private ZeroTreeNode? _editingNode;
+        private ZTreeNode? _editingNode;
         private TreeListColumn? _editingColumn;
         private Control? _activeEditor;
 
         private bool _allowDragDrop = false;
         private bool _isDragging = false;
         private Point _dragStartPoint;
-        private ZeroTreeNode? _dragCandidateNode;
-        private ZeroTreeNode? _dropTargetNode;
+        private ZTreeNode? _dragCandidateNode;
+        private ZTreeNode? _dropTargetNode;
         private TreeListDropPosition _dropPosition = TreeListDropPosition.None;
 
         private int _scrollOffset = 0;
         private readonly VScrollBar _vScrollBar;
 
-        public event EventHandler<ZeroTreeNode>? NodeSelected;
-        public event EventHandler<ZeroTreeNode>? NodeCheckChanged;
-        public event EventHandler<ZeroTreeNode>? NodeExpandedChanged;
+        public event EventHandler<ZTreeNode>? NodeSelected;
+        public event EventHandler<ZTreeNode>? NodeCheckChanged;
+        public event EventHandler<ZTreeNode>? NodeExpandedChanged;
         public event EventHandler<TreeListBeforeExpandEventArgs>? BeforeExpand;
         public event EventHandler<TreeListVirtualLoadEventArgs>? VirtualLoadChildren;
         public event EventHandler<TreeListShowingEditorEventArgs>? ShowingEditor;
@@ -303,7 +303,7 @@ namespace ZeroUI.WinForms.Data
         }
 
         [Browsable(false)]
-        public List<ZeroTreeNode> Nodes => _nodes;
+        public List<ZTreeNode> Nodes => _nodes;
 
         [Category("Columns")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
@@ -370,7 +370,7 @@ namespace ZeroUI.WinForms.Data
             Invalidate();
         }
 
-        private void SortNodesRecursive(List<ZeroTreeNode> list, string colName, bool ascending)
+        private void SortNodesRecursive(List<ZTreeNode> list, string colName, bool ascending)
         {
             list.Sort((a, b) =>
             {
@@ -469,7 +469,7 @@ namespace ZeroUI.WinForms.Data
         }
 
         [Browsable(false)]
-        public ZeroTreeNode? SelectedNode
+        public ZTreeNode? SelectedNode
         {
             get => _selectedNode;
             set
@@ -515,9 +515,9 @@ namespace ZeroUI.WinForms.Data
         }
 
         [Browsable(false)]
-        public IReadOnlyList<ZeroTreeNode> SelectedNodes => _selectedNodes;
+        public IReadOnlyList<ZTreeNode> SelectedNodes => _selectedNodes;
 
-        public void SelectNode(ZeroTreeNode node, bool addToSelection = false)
+        public void SelectNode(ZTreeNode node, bool addToSelection = false)
         {
             if (node == null) return;
             if (!addToSelection || _selectionMode == TreeListSelectionMode.Single)
@@ -540,7 +540,7 @@ namespace ZeroUI.WinForms.Data
             }
         }
 
-        public void DeselectNode(ZeroTreeNode node)
+        public void DeselectNode(ZTreeNode node)
         {
             if (node == null) return;
             if (_selectedNodes.Remove(node))
@@ -560,7 +560,7 @@ namespace ZeroUI.WinForms.Data
             Invalidate();
         }
 
-        public bool IsNodeSelected(ZeroTreeNode node)
+        public bool IsNodeSelected(ZTreeNode node)
         {
             if (node == null) return false;
             return _selectionMode == TreeListSelectionMode.MultiSelect
@@ -568,7 +568,7 @@ namespace ZeroUI.WinForms.Data
                 : _selectedNode == node;
         }
 
-        public void AddNode(ZeroTreeNode node)
+        public void AddNode(ZTreeNode node)
         {
             _nodes.Add(node);
             UpdateVisibleNodes();
@@ -619,7 +619,7 @@ namespace ZeroUI.WinForms.Data
             UpdateScrollBar();
         }
 
-        private bool CollectVisible(ZeroTreeNode node, bool hasFilter)
+        private bool CollectVisible(ZTreeNode node, bool hasFilter)
         {
             if (!hasFilter)
             {
@@ -638,7 +638,7 @@ namespace ZeroUI.WinForms.Data
             bool selfMatches = node.Text.IndexOf(_filterText, StringComparison.OrdinalIgnoreCase) >= 0 ||
                                node.SubText.IndexOf(_filterText, StringComparison.OrdinalIgnoreCase) >= 0;
 
-            var matchingChildren = new List<ZeroTreeNode>();
+            var matchingChildren = new List<ZTreeNode>();
             foreach (var child in node.Children)
             {
                 if (CollectVisibleChildCheck(child))
@@ -661,7 +661,7 @@ namespace ZeroUI.WinForms.Data
             return false;
         }
 
-        private bool CollectVisibleChildCheck(ZeroTreeNode node)
+        private bool CollectVisibleChildCheck(ZTreeNode node)
         {
             if (node.Text.IndexOf(_filterText, StringComparison.OrdinalIgnoreCase) >= 0 ||
                 node.SubText.IndexOf(_filterText, StringComparison.OrdinalIgnoreCase) >= 0)
@@ -1395,6 +1395,14 @@ namespace ZeroUI.WinForms.Data
     /// Legacy alias for TreeList.
     /// Preserved for 100% backward compatibility.
     /// </summary>
+    
+    [Obsolete("ZeroTreeNode is deprecated and will be removed in 5 release cycles. Please migrate to ZTreeNode instead.")]
+    [ToolboxItem(false)]
+    public class ZeroTreeNode : ZTreeNode
+    {
+        public ZeroTreeNode() { }
+        public ZeroTreeNode(string text, string icon = "", string subText = "") : base(text, icon, subText) { }
+    }
     [Obsolete("ZeroTreeList is deprecated and will be removed in 5 release cycles. Please migrate to ZTreeList instead.")]
     [ToolboxItem(false)]
     public class ZeroTreeList : ZTreeList

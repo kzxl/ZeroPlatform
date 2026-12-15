@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.ComponentModel;
+using ZeroUI.WinForms.Icons;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -330,7 +331,7 @@ namespace ZeroUI.WinForms.Layout
 
     [Obsolete("Use ScrollBarControl instead.")]
     [ToolboxItem(false)]
-    public class ZeroScrollBar : ScrollBarControl
+    public class ZeroScrollBar : ZScrollBar
     {
         public new ZeroScrollOrientation Orientation
         {

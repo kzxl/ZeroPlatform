@@ -15,7 +15,7 @@ namespace ZeroUI.WinForms.Data
     /// Custom painted scheduler control for WinForms.
     /// </summary>
     [ToolboxBitmap(typeof(MonthCalendar))]
-    public class ZScheduler : Control
+    public partial class ZScheduler : Control
     {
         private IEnumerable<SchedulerEvent>? _eventSource;
         private SchedulerView _activeView = SchedulerView.Month;

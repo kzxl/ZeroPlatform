@@ -490,9 +490,9 @@ namespace ZeroUI.WinForms.Editors
     /// Legacy alias for GridLookupEdit.
     /// Preserved for 100% backward compatibility.
     /// </summary>
-    [Obsolete("ZeroGridLookup is deprecated. Please use GridLookupEdit instead.")]
+    [Obsolete("ZeroGridLookup is deprecated and will be removed in 5 release cycles. Please migrate to ZGridLookupEdit instead.")]
     [ToolboxItem(false)]
-    public class ZeroGridLookup : GridLookupEdit
+    public class ZeroGridLookup : ZGridLookupEdit
     {
     }
 
