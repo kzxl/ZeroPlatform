@@ -34,6 +34,11 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   mutation, and a refresh requested during an in-flight async sort is replayed when that sort
   lands. Non-`IList` enumerables (LINQ projections) are mirrored into a typed `List<T>` and
   re-evaluated on refresh. `SetDataSource` overloads keep their previous behavior.
+- `ZeroUI.WinForms.Data` `ZGrid` now publishes an accessibility tree: the control reports as a
+  table (a list in card/tile views) with a column-header strip and one row object per visual row,
+  each row exposing named, bounded, selectable cells. Read-only and selected states are reported,
+  and a writable cell accepts `Value` assignments through the bound source. Adds
+  `VisibleColumnCount`, `IsGroupRow`, `GetCellText` and `GetRowText` for that purpose.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
