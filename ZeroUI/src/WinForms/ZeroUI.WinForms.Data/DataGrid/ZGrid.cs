@@ -517,7 +517,6 @@ namespace ZeroUI.WinForms.DataGrid
             UpdateScrollBars();
             UpdateDetailControlsLayout();
             DeferOrInvalidateAll();
-            DataSourceChanged?.Invoke(this, EventArgs.Empty);
         }
 
         [Browsable(false)]
@@ -1953,7 +1952,6 @@ namespace ZeroUI.WinForms.DataGrid
 
         public void UpdateScrollBars()
         {
-            NotifyRowCountIfChanged();
             if (!IsHandleCreated) return;
             if (IsUpdating)
             {
