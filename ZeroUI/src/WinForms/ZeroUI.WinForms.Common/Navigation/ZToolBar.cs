@@ -640,9 +640,9 @@ namespace ZeroUI.WinForms.Navigation
             : base(text, glyph, onDropdown) { }
     }
 
-    [Obsolete("Use ToolbarControl instead.")]
+    [Obsolete("ZeroToolbar is deprecated and will be removed in 5 release cycles. Please migrate to ZToolBar instead.")]
     [ToolboxItem(false)]
-    public class ZeroToolbar : ToolbarControl
+    public class ZeroToolbar : ZToolBar
     {
         public new ZeroToolbarButton AddButton(string text, string? glyph = null, EventHandler? onClick = null, string? shortcut = null)
         {

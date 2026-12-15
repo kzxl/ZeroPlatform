@@ -28,7 +28,7 @@ namespace ZeroUI.WinForms.Editors
     [DefaultProperty("Placeholder")]
     [Description("High-capacity enterprise search lookup with persistent header search and virtual grid.")]
     [ToolboxBitmap(typeof(ZeroIcons), "SearchLookUpEdit.bmp")]
-    public class ZSearchLookUpEdit : ControlBase, IZeroEditor
+    public partial class ZSearchLookUpEdit : ControlBase, IZeroEditor
     {
         private readonly DropDownHost _dropdown;
         private readonly Panel _popupContainer;

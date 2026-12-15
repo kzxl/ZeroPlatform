@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.Collections.Generic;
+using ZeroUI.WinForms.Icons;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;

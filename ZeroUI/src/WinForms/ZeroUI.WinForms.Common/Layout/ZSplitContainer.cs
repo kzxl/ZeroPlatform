@@ -1,6 +1,7 @@
 using System;
 
-using ZeroUI.WinForms.Icons;using System.ComponentModel;
+using ZeroUI.WinForms.Icons;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -443,13 +444,13 @@ namespace ZeroUI.WinForms.Layout
 
     [Obsolete("ZeroSplitterPanel is deprecated and will be removed in 5 release cycles. Please migrate to ZSplitterPanel instead.")]
     [ToolboxItem(false)]
-    public class ZeroSplitterPanel : SplitterPanelControl
+    public class ZeroSplitterPanel : ZSplitterPanel
     {
     }
 
     [Obsolete("ZeroSplitContainer is deprecated and will be removed in 5 release cycles. Please migrate to ZSplitContainer instead.")]
     [ToolboxItem(false)]
-    public class ZeroSplitContainer : SplitContainerControl
+    public class ZeroSplitContainer : ZSplitContainer
     {
     }
 

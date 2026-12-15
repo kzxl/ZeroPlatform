@@ -8,10 +8,10 @@ namespace ZeroUI.WinForms.Data
 {
     public class TreeListShowingEditorEventArgs : CancelEventArgs
     {
-        public ZeroTreeNode Node { get; }
+        public ZTreeNode Node { get; }
         public TreeListColumn Column { get; }
 
-        public TreeListShowingEditorEventArgs(ZeroTreeNode node, TreeListColumn column)
+        public TreeListShowingEditorEventArgs(ZTreeNode node, TreeListColumn column)
         {
             Node = node;
             Column = column;
@@ -20,12 +20,12 @@ namespace ZeroUI.WinForms.Data
 
     public class TreeListCellValueChangedEventArgs : EventArgs
     {
-        public ZeroTreeNode Node { get; }
+        public ZTreeNode Node { get; }
         public TreeListColumn Column { get; }
         public object? OldValue { get; }
         public object? NewValue { get; }
 
-        public TreeListCellValueChangedEventArgs(ZeroTreeNode node, TreeListColumn column, object? oldValue, object? newValue)
+        public TreeListCellValueChangedEventArgs(ZTreeNode node, TreeListColumn column, object? oldValue, object? newValue)
         {
             Node = node;
             Column = column;
@@ -36,12 +36,12 @@ namespace ZeroUI.WinForms.Data
 
     public class TreeListValidatingEditorEventArgs : CancelEventArgs
     {
-        public ZeroTreeNode Node { get; }
+        public ZTreeNode Node { get; }
         public TreeListColumn Column { get; }
         public object? Value { get; set; }
         public string? ErrorText { get; set; }
 
-        public TreeListValidatingEditorEventArgs(ZeroTreeNode node, TreeListColumn column, object? value)
+        public TreeListValidatingEditorEventArgs(ZTreeNode node, TreeListColumn column, object? value)
         {
             Node = node;
             Column = column;
@@ -77,7 +77,7 @@ namespace ZeroUI.WinForms.Data
         public Control? ActiveEditor => _activeEditor;
 
         [Browsable(false)]
-        public ZeroTreeNode? EditingNode => _editingNode;
+        public ZTreeNode? EditingNode => _editingNode;
 
         [Browsable(false)]
         public TreeListColumn? EditingColumn => _editingColumn;
@@ -85,7 +85,7 @@ namespace ZeroUI.WinForms.Data
         /// <summary>
         /// Begins editing the specified node and column cell.
         /// </summary>
-        public bool ShowEditor(ZeroTreeNode node, TreeListColumn column)
+        public bool ShowEditor(ZTreeNode node, TreeListColumn column)
         {
             if (!_allowInPlaceEditing || node == null || column == null || !column.AllowEdit)
             {
@@ -191,7 +191,7 @@ namespace ZeroUI.WinForms.Data
             return true;
         }
 
-        private Rectangle GetCellBounds(ZeroTreeNode node, int columnIndex)
+        private Rectangle GetCellBounds(ZTreeNode node, int columnIndex)
         {
             int nodeVisualIndex = _visibleNodes.IndexOf(node);
             if (nodeVisualIndex < 0 || columnIndex < 0 || columnIndex >= _columns.Count)

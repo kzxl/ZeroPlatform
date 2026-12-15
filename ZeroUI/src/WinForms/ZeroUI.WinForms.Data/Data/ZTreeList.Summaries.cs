@@ -32,10 +32,10 @@ namespace ZeroUI.WinForms.Data
     public class CustomSummaryEventArgs : EventArgs
     {
         public TreeListColumn Column { get; }
-        public IReadOnlyList<ZeroTreeNode> Nodes { get; }
+        public IReadOnlyList<ZTreeNode> Nodes { get; }
         public object? Result { get; set; }
 
-        public CustomSummaryEventArgs(TreeListColumn column, IReadOnlyList<ZeroTreeNode> nodes)
+        public CustomSummaryEventArgs(TreeListColumn column, IReadOnlyList<ZTreeNode> nodes)
         {
             Column = column;
             Nodes = nodes;
@@ -96,8 +96,8 @@ namespace ZeroUI.WinForms.Data
             _columnSummaries.Clear();
             if (_columns.Count == 0) return;
 
-            var allNodes = new List<ZeroTreeNode>();
-            void Flatten(ZeroTreeNode node)
+            var allNodes = new List<ZTreeNode>();
+            void Flatten(ZTreeNode node)
             {
                 allNodes.Add(node);
                 foreach (var child in node.Children) Flatten(child);
@@ -192,7 +192,7 @@ namespace ZeroUI.WinForms.Data
             }
         }
 
-        private void RollupNodeRecursive(ZeroTreeNode node)
+        private void RollupNodeRecursive(ZTreeNode node)
         {
             if (!node.HasChildren) return;
 
