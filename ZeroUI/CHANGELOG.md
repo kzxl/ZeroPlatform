@@ -38,7 +38,11 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   table (a list in card/tile views) with a column-header strip and one row object per visual row,
   each row exposing named, bounded, selectable cells. Read-only and selected states are reported,
   and a writable cell accepts `Value` assignments through the bound source. Adds
-  `VisibleColumnCount`, `IsGroupRow`, `GetCellText` and `GetRowText` for that purpose.
+  `VisibleColumnCount`, `IsGroupRow`, `GetCellText` and `GetRowText` for that purpose. `ZeroColumn` gained
+  `AccessibleName` and `AccessibleDescription`, which the header, cell and group-row names honour, and the static
+  `ZGrid.AccessibilityEnabled` switch falls back to the default control object for the whole process. MSAA change
+  notifications are not pushed: .NET's WinForms does not expose the notification API publicly, so assistive
+  technologies re-query the tree.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`

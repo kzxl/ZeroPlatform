@@ -168,5 +168,70 @@ namespace ZeroUI.Desktop.Tests
                 Assert.Equal(0, accessible.GetChild(0)!.GetChildCount());
             });
         }
+
+        [Fact]
+        public void Accessibility_ColumnMetadata_ShouldOverrideHeaderTextAndAddDescription()
+        {
+            StaTestRunner.Run(() =>
+            {
+                using var grid = CreateBoundGrid(3);
+                grid.Columns[0].AccessibleName = "Identifier";
+                grid.Columns[0].AccessibleDescription = "Primary key of the record";
+
+                var accessible = grid.AccessibilityObject;
+                var headerStrip = FindFirstChildWithRole(accessible, AccessibleRole.Column);
+                Assert.NotNull(headerStrip);
+
+                var columnHeader = FindFirstChildWithRole(headerStrip!, AccessibleRole.ColumnHeader);
+                Assert.NotNull(columnHeader);
+                Assert.Equal("Identifier", columnHeader!.Name);
+                Assert.Equal("Primary key of the record", columnHeader.Description);
+
+                var row = FindFirstChildWithRole(accessible, AccessibleRole.Row);
+                Assert.NotNull(row);
+                var cell = row!.GetChild(0);
+                Assert.NotNull(cell);
+                Assert.Equal("Identifier: 1", cell!.Name);
+                Assert.Equal("Primary key of the record", cell.Description);
+            });
+        }
+
+        [Fact]
+        public void Accessibility_GroupRowName_ShouldUseColumnAccessibleName()
+        {
+            StaTestRunner.Run(() =>
+            {
+                using var grid = CreateBoundGrid(4);
+                grid.Columns[1].AccessibleName = "Description";
+                grid.GroupBy(1);
+
+                var accessible = grid.AccessibilityObject;
+                var groupRow = FindFirstChildWithRole(accessible, AccessibleRole.Outline);
+
+                Assert.NotNull(groupRow);
+                Assert.StartsWith("Description:", groupRow!.Name);
+            });
+        }
+
+        [Fact]
+        public void Accessibility_Disabled_ShouldFallBackToDefaultControlObject()
+        {
+            StaTestRunner.Run(() =>
+            {
+                ZGrid.AccessibilityEnabled = false;
+                try
+                {
+                    using var grid = CreateBoundGrid(2);
+                    Assert.NotEqual(AccessibleRole.Table, grid.AccessibilityObject.Role);
+                }
+                finally
+                {
+                    ZGrid.AccessibilityEnabled = true;
+                }
+
+                using var enabled = CreateBoundGrid(2);
+                Assert.Equal(AccessibleRole.Table, enabled.AccessibilityObject.Role);
+            });
+        }
     }
 }
