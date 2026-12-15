@@ -9,6 +9,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 ## Unreleased
 
+### Changed
+- Added `net10.0` / `net10.0-windows` target frameworks across Core, WinForms, WPF, tests, and demos; suppress WinForms `WFO1000` analyzer noise on .NET 10.
+
 - Add `ExportToPdfAsync` for WinForms `ZGrid` / `GridExporter` (headers + row text via Core `PdfSimpleWriter`).
 - WinForms grid repository matrix: `RepositoryItemProgressBar`, `ButtonEdit`, `MemoEdit`, `ImageComboBox`, `Sparkline`, `HyperLinkEdit`, `TokenEdit`, `ColorEdit`.
 
