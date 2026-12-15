@@ -76,6 +76,10 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   over visible cell text, and Ctrl+F to open the panel.
 - WinForms `ZGrid` filter summary bar: `ShowFilterPanel` lists active auto-filter / column-filter
   criteria as chips with a `ClearFilters` action.
+- `ZeroUI.WinForms.Data` `ZGrid.ShowEditForm(modelRow)` opens a modal form with text editors for each
+  visible column (laid out with `ZLayoutControl`). OK writes through `IZeroEditableSource.SetCellValue`
+  when available; otherwise raises `EditFormCommitted`. `CreateEditForm` / `CommitEditFormValues` support
+  hosts and smoke tests that must not show the dialog.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
