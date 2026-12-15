@@ -67,6 +67,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   plus `CustomUnboundColumnData` and `GetModelCellDisplayText`.
 - WinForms `ZGrid` overlay find panel: `ShowFindPanel`/`HideFindPanel`, `FindNext`/`FindPrevious`
   over visible cell text, and Ctrl+F to open the panel.
+- WinForms `ZGrid` filter summary bar: `ShowFilterPanel` lists active auto-filter / column-filter
+  criteria as chips with a `ClearFilters` action.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`

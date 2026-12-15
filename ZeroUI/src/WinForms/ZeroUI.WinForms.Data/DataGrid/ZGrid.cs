@@ -1069,6 +1069,7 @@ namespace ZeroUI.WinForms.DataGrid
 
             UpdateScrollBars();
             Invalidate();
+            NotifyFilterPanelChanged();
         }
 
         private static bool MatchesFilter(string cellText, string query)
@@ -4226,6 +4227,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (_columnValueFilters.Count == 0)
             {
                 ApplyFilter(null);
+                NotifyFilterPanelChanged();
                 return;
             }
 
@@ -4246,6 +4248,7 @@ namespace ZeroUI.WinForms.DataGrid
                 }
                 return true;
             });
+            NotifyFilterPanelChanged();
         }
 
         private ColumnChooserDialog? _columnChooser;
