@@ -4652,6 +4652,29 @@ namespace ZeroUI.WinForms.DataGrid
             }
         }
 
+        /// <summary>
+        /// Exports the current visual row set to a simple multipage PDF (column headers + cell text).
+        /// </summary>
+        public Task<int> ExportToPdfAsync(
+            string path,
+            string? title = "ZeroUI DataGrid Export",
+            IProgress<int>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrEmpty(path))
+                throw new ArgumentException("File path cannot be empty.", nameof(path));
+            if (_dataSource == null)
+                throw new InvalidOperationException("DataSource must be set before exporting to PDF.");
+
+            return GridExporter.ExportToPdfAsync(
+                _dataSource,
+                this,
+                path,
+                title,
+                progress,
+                cancellationToken);
+        }
+
         [Browsable(false)]
         public IReadOnlyList<ZeroColumn> VisibleColumns
         {

@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using ZeroUI.Core.Pdf;
 
 namespace ZeroUI.Core.Data
 {
@@ -130,6 +131,81 @@ namespace ZeroUI.Core.Data
                     return rowsExported;
                 }
             }, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously exports visible columns to a simple multipage PDF (headers + row text).
+        /// Uses <see cref="PdfSimpleWriter"/> — zero third-party dependencies.
+        /// </summary>
+        public static Task<int> ExportToPdfAsync(
+            IZeroVirtualSource dataSource,
+            IReadOnlyList<ZeroColumn> columns,
+            int totalRows,
+            string filePath,
+            Func<int, int>? rowModelIndexMap = null,
+            string? title = "ZeroUI DataGrid Export",
+            IProgress<int>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (dataSource == null) throw new ArgumentNullException(nameof(dataSource));
+            if (columns == null) throw new ArgumentNullException(nameof(columns));
+            if (string.IsNullOrEmpty(filePath)) throw new ArgumentException("File path cannot be empty", nameof(filePath));
+
+            return Task.Run(() =>
+            {
+                var lines = new List<string>(Math.Max(16, totalRows + 1));
+                var header = new StringBuilder();
+                bool firstCol = true;
+                for (int c = 0; c < columns.Count; c++)
+                {
+                    if (!columns[c].IsVisible) continue;
+                    if (!firstCol) header.Append(" | ");
+                    firstCol = false;
+                    header.Append(SanitizePdfCell(columns[c].HeaderText));
+                }
+                lines.Add(header.ToString());
+
+                CellValueBuffer cellBuf = new CellValueBuffer();
+                int rowsExported = 0;
+
+                for (int r = 0; r < totalRows; r++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    int modelRow = rowModelIndexMap != null ? rowModelIndexMap(r) : r;
+
+                    var row = new StringBuilder();
+                    firstCol = true;
+                    for (int c = 0; c < columns.Count; c++)
+                    {
+                        if (!columns[c].IsVisible) continue;
+                        if (!firstCol) row.Append(" | ");
+                        firstCol = false;
+
+                        cellBuf.Reset();
+                        dataSource.GetCellValue(modelRow, c, ref cellBuf);
+                        row.Append(SanitizePdfCell(cellBuf.Text.ToString()));
+                    }
+                    lines.Add(row.ToString());
+
+                    rowsExported++;
+                    if (progress != null && (rowsExported % 10000 == 0 || rowsExported == totalRows))
+                    {
+                        progress.Report(totalRows == 0 ? 100 : (int)((long)rowsExported * 100 / totalRows));
+                    }
+                }
+
+                PdfSimpleWriter.WriteTextDocument(filePath, title, lines);
+                return rowsExported;
+            }, cancellationToken);
+        }
+
+        private static string SanitizePdfCell(string? text)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            return text!
+                .Replace('\r', ' ')
+                .Replace('\n', ' ')
+                .Replace('\t', ' ');
         }
 
         #endregion

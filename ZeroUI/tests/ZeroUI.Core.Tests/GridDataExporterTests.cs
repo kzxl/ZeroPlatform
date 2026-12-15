@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 using ZeroUI.Core.Data;
+using ZeroUI.Core.Pdf;
 
 namespace ZeroUI.Core.Tests
 {
@@ -155,6 +157,62 @@ namespace ZeroUI.Core.Tests
                     try { File.Delete(tempFile); } catch { }
                 }
             }
+        }
+
+        [Fact]
+        public async Task ExportToPdfAsync_WritesNonEmptyPdfWithHeadersAndRows()
+        {
+            string tempFile = Path.Combine(Path.GetTempPath(), $"test_export_{Guid.NewGuid():N}.pdf");
+            try
+            {
+                var columns = new List<ZeroColumn>
+                {
+                    new ZeroColumn("col1", "Code", 80),
+                    new ZeroColumn("col2", "Name", 120),
+                    new ZeroColumn("col3", "Hidden", 40) { IsVisible = false }
+                };
+
+                var data = new string[,]
+                {
+                    { "A-1", "Alpha", "secret" },
+                    { "B-2", "Beta (test)", "secret" }
+                };
+
+                var ds = new MockDataSource(data);
+                int exported = await GridDataExporter.ExportToPdfAsync(ds, columns, 2, tempFile, title: "Unit Test Grid");
+
+                Assert.Equal(2, exported);
+                Assert.True(File.Exists(tempFile));
+                Assert.True(new FileInfo(tempFile).Length > 0);
+
+                string ascii = File.ReadAllText(tempFile, Encoding.ASCII);
+                Assert.StartsWith("%PDF-1.4", ascii);
+                Assert.Contains("Unit Test Grid", ascii);
+                Assert.Contains("Code", ascii);
+                Assert.Contains("Name", ascii);
+                Assert.Contains("Alpha", ascii);
+                Assert.DoesNotContain("Hidden", ascii);
+                Assert.DoesNotContain("secret", ascii);
+
+                var parsed = PdfParser.Parse(File.ReadAllBytes(tempFile));
+                Assert.True(parsed.PageCount >= 1);
+            }
+            finally
+            {
+                if (File.Exists(tempFile))
+                {
+                    try { File.Delete(tempFile); } catch { }
+                }
+            }
+        }
+
+        [Fact]
+        public void PdfSimpleWriter_BuildDocumentModel_IncludesTitleAndLines()
+        {
+            var model = PdfSimpleWriter.BuildDocumentModel("Report", new[] { "H1 | H2", "v1 | v2" });
+            Assert.Equal(1, model.PageCount);
+            Assert.Contains("Report", model.Pages[0].ExtractedText, StringComparison.Ordinal);
+            Assert.Contains("H1 | H2", model.Pages[0].ExtractedText, StringComparison.Ordinal);
         }
     }
 }
