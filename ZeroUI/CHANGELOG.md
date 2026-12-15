@@ -9,6 +9,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 ## Unreleased
 
+### Added
+- WinForms `ZPropertyGrid`: `ResetSelectedProperty`, expand/collapse all categories, `SetSearchFilter`.
+
 ### Changed
 - Normalized WinForms control naming to canonical `Z*` prefix; `Zero*` / unprefixed aliases are obsolete shims that inherit `Z*` directly (`ZTreeNode`, `ZPivotGrid`, `ZPropertyGrid`, `ZListView`, `ZGridLookupEdit`, `ZWizard`/`ZWizardPage`, dock/nav shims, etc.).
 
