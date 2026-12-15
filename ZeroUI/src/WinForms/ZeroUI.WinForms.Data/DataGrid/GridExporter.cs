@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using ZeroUI.Core.Data;
@@ -8,7 +6,7 @@ using ZeroUI.Core.Data;
 namespace ZeroUI.WinForms.DataGrid
 {
     /// <summary>
-    /// High-throughput zero-allocation streaming Excel (.xlsx) and CSV exporter for ZeroUI controls.
+    /// High-throughput zero-allocation streaming Excel (.xlsx), CSV, and PDF exporter for ZeroUI controls.
     /// Capable of streaming 1,000,000+ rows directly to disk at hundreds of thousands of rows per second.
     /// </summary>
     public static class GridExporter
@@ -50,6 +48,29 @@ namespace ZeroUI.WinForms.DataGrid
                 progress,
                 cancellationToken);
         }
+
+        /// <summary>
+        /// Exports visible grid columns to a simple multipage PDF (headers + row text).
+        /// </summary>
+        public static Task<int> ExportToPdfAsync(
+            IZeroVirtualSource dataSource,
+            ZGrid grid,
+            string filePath,
+            string? title = "ZeroUI DataGrid Export",
+            IProgress<int>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (grid == null) throw new ArgumentNullException(nameof(grid));
+            return GridDataExporter.ExportToPdfAsync(
+                dataSource,
+                grid.Columns,
+                grid.RowCount,
+                filePath,
+                row => grid.GetModelRowIndex(row),
+                title,
+                progress,
+                cancellationToken);
+        }
     }
 
     /// <summary>
@@ -75,5 +96,14 @@ namespace ZeroUI.WinForms.DataGrid
             IProgress<int>? progress = null,
             CancellationToken cancellationToken = default) =>
             GridExporter.ExportToCsvAsync(dataSource, grid, filePath, progress, cancellationToken);
+
+        public static Task<int> ExportToPdfAsync(
+            IZeroVirtualSource dataSource,
+            ZGrid grid,
+            string filePath,
+            string? title = "ZeroUI DataGrid Export",
+            IProgress<int>? progress = null,
+            CancellationToken cancellationToken = default) =>
+            GridExporter.ExportToPdfAsync(dataSource, grid, filePath, title, progress, cancellationToken);
     }
 }

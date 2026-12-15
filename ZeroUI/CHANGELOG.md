@@ -9,6 +9,7 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 ## Unreleased
 
+- Add `ExportToPdfAsync` for WinForms `ZGrid` / `GridExporter` (headers + row text via Core `PdfSimpleWriter`).
 - `ZeroUI.Core`, `ZeroUI.Core.Adapters`, `ZeroUI.Historian.Sqlite`, both metapackages and all
   16 framework cluster packages (8 per framework) now take their version from
   `ZeroUI/Directory.Build.props` instead of the root `PlatformVersion`. Override for ad-hoc packs
