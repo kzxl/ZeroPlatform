@@ -516,7 +516,8 @@ namespace ZeroUI.WinForms.DataGrid
             InvalidateSummaries();
             UpdateScrollBars();
             UpdateDetailControlsLayout();
-            Invalidate();
+            DeferOrInvalidateAll();
+            DataSourceChanged?.Invoke(this, EventArgs.Empty);
         }
 
         [Browsable(false)]
@@ -1952,7 +1953,13 @@ namespace ZeroUI.WinForms.DataGrid
 
         public void UpdateScrollBars()
         {
+            NotifyRowCountIfChanged();
             if (!IsHandleCreated) return;
+            if (IsUpdating)
+            {
+                _pendingScrollBarUpdate = true;
+                return;
+            }
 
             int clientW = ClientSize.Width;
             int totalRows = VisualRowCount;
@@ -3167,7 +3174,7 @@ namespace ZeroUI.WinForms.DataGrid
                 Math.Min(ClientSize.Width - colX, colW),
                 _rowHeight);
 
-            Invalidate(cellRect);
+            DeferOrInvalidate(cellRect);
         }
 
         /// <summary>
@@ -3186,7 +3193,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (rowY + totalRowH <= topOffset || rowY >= topOffset + clientDataHeight) return;
 
             Rectangle rowRect = new Rectangle(0, rowY, ClientSize.Width, totalRowH);
-            Invalidate(rowRect);
+            DeferOrInvalidate(rowRect);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -4519,6 +4526,11 @@ namespace ZeroUI.WinForms.DataGrid
         public void UpdateDetailControlsLayout()
         {
             if (!_enableMasterDetail || !IsHandleCreated || _isUpdatingDetailLayout) return;
+            if (IsUpdating)
+            {
+                _pendingDetailLayout = true;
+                return;
+            }
 
             try
             {
@@ -5147,7 +5159,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (footerH > 0 && ClientSize.Height > footerH)
                 {
                     var rect = new Rectangle(0, ClientSize.Height - footerH, ClientSize.Width, footerH);
-                    Invalidate(rect);
+                    DeferOrInvalidate(rect);
                 }
             }
         }

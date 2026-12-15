@@ -50,6 +50,15 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   arguments are recycled per frame, and a grid with no handlers pays one null check per region.
 - WinForms `ZGrid` applies `ConditionalRules` / `FormatRules` during paint via `FormatRuleEngine`
   and `CellStyleToken` (highlight, color-scale, data-bar) for visible cells only.
+- `ZeroUI.WinForms.Data` `ZGrid` gained `BeginUpdate()`/`EndUpdate()`/`IsUpdating`. Inside a block the structure
+  refresh from `ItemsSource` mutations, the scrollbar recalculation, the master-detail layout pass and every
+  partial repaint are coalesced into one flush when the outermost `EndUpdate` exits; deferred repaint rectangles
+  are unioned and promoted to a full repaint if the viewport moved meanwhile. Blocks nest, and surplus
+  `EndUpdate()` calls are clamped instead of throwing.
+- `ZeroUI.WinForms.Data` `ZGrid` separates targeted refresh from full rebuild: `RefreshCell`, `RefreshRow`,
+  `RefreshHeader`, `RefreshColumnHeaders` and `RefreshCard` take data-source or view indices and repaint only the
+  affected geometry, `GetVisualRowForModelRow` exposes the inverse of `GetModelRowIndex` for the current viewport,
+  and new `RowCountChanged` / `DataSourceChanged` events report structural change without polling.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`

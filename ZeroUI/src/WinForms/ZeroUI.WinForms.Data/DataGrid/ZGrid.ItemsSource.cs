@@ -188,6 +188,8 @@ namespace ZeroUI.WinForms.DataGrid
         /// </summary>
         public void RefreshData()
         {
+            if (ShouldDeferStructureRefresh()) return;
+
             SyncItemsMirror();
 
             if (_dataSource == null)
