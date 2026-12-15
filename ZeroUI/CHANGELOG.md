@@ -61,6 +61,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   and new `RowCountChanged` / `DataSourceChanged` events report structural change without polling.
 - WinForms `ZGrid` unbound columns: `ZeroColumn.IsUnbound` / `UnboundExpression` (`{FieldName}` placeholders)
   plus `CustomUnboundColumnData` and `GetModelCellDisplayText`.
+- WinForms `ZGrid` overlay find panel: `ShowFindPanel`/`HideFindPanel`, `FindNext`/`FindPrevious`
+  over visible cell text, and Ctrl+F to open the panel.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
