@@ -10,6 +10,10 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 ## Unreleased
 
 - Add `ExportToPdfAsync` for WinForms `ZGrid` / `GridExporter` (headers + row text via Core `PdfSimpleWriter`).
+- WinForms grid repository matrix: `RepositoryItemProgressBar`, `ButtonEdit`, `MemoEdit`, `ImageComboBox`, `Sparkline`, `HyperLinkEdit`, `TokenEdit`, `ColorEdit`.
+
+- Expand the WinForms `ZGrid` `RepositoryItem*` matrix with ProgressBar, ButtonEdit, MemoEdit,
+  ImageComboBox, Sparkline, HyperLinkEdit, TokenEdit, and ColorEdit repository items.
 - `ZeroUI.Core`, `ZeroUI.Core.Adapters`, `ZeroUI.Historian.Sqlite`, both metapackages and all
   16 framework cluster packages (8 per framework) now take their version from
   `ZeroUI/Directory.Build.props` instead of the root `PlatformVersion`. Override for ad-hoc packs
