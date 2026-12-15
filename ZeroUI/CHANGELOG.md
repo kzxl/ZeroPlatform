@@ -12,6 +12,7 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 ### Added
 - WinForms `ZTreeList`: `BeginUpdate`/`EndUpdate`, `FindNode`, clipboard TSV copy, CSV export, print preview, layout JSON round-trip.
 - WinForms `ZPropertyGrid`: `ResetSelectedProperty`, expand/collapse all categories, `SetSearchFilter`.
+- `ZSearchLookUpEdit` debounced async suggest helper.
 
 ### Changed
 - Added `net10.0` / `net10.0-windows` target frameworks across Core, WinForms, WPF, tests, and demos; suppress WinForms `WFO1000` analyzer noise on .NET 10.
