@@ -1995,7 +1995,7 @@ namespace ZeroUI.WinForms.DataGrid
 
             int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
             int footerH = ShowFooter ? _footerHeight : 0;
-            int clientH = ClientSize.Height - topOffset - footerH;
+            int clientH = ClientSize.Height - topOffset - footerH - GetNewItemRowBandHeight();
             int totalH = CalculateTotalContentHeight();
             int pinnedW = GetPinnedColumnsWidth();
             int unpinnedW = GetUnpinnedColumnsWidth();
@@ -2047,7 +2047,7 @@ namespace ZeroUI.WinForms.DataGrid
                 int pinnedW = GetPinnedColumnsWidth();
                 int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
                 int footerH = ShowFooter ? _footerHeight : 0;
-                int clientDataHeight = Math.Max(0, height - topOffset - footerH);
+                int clientDataHeight = Math.Max(0, height - topOffset - footerH - GetNewItemRowBandHeight());
 
                 // CardView / TileView Mode Dispatch
                 if (_viewType != GridViewType.Table)
@@ -3125,6 +3125,9 @@ namespace ZeroUI.WinForms.DataGrid
             base.OnMouseDown(e);
             Focus();
 
+            if (TryActivateNewItemRowAt(e.Location))
+                return;
+
             if (_viewType != GridViewType.Table)
             {
                 int hitCard = _cardLayout.HitTest(e.X, e.Y, _scrollY, VisualRowCount);
@@ -3910,6 +3913,11 @@ namespace ZeroUI.WinForms.DataGrid
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
+            if (TryActivateNewItemRowKey(e))
+            {
+                e.Handled = true;
+                return;
+            }
             if (e.Control && e.KeyCode == Keys.C)
             {
                 CopySelectionToClipboard();
@@ -4626,6 +4634,8 @@ namespace ZeroUI.WinForms.DataGrid
         [Category("ZeroUI - Layout")]
         [DefaultValue(1)]
         [Description("Number of sub-rows per logical record in AdvBanded mode.")]
+        
+        partial void PaintNewItemRowIfEnabled(int width, int height, int topOffset, int footerH, int textHeight);
         public int BandRowCount
         {
             get => _bandRowCount;
