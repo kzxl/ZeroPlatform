@@ -487,6 +487,9 @@ namespace ZeroUI.WinForms.DataGrid
 
         private void SetVirtualSourceInternal(IZeroVirtualSource? value)
         {
+            if (!ReferenceEquals(_dataSource, value))
+                UnwireAsyncVirtualSource();
+
             _dataSource = value;
             if (_dataSource != null)
             {
@@ -5292,6 +5295,7 @@ namespace ZeroUI.WinForms.DataGrid
         {
             if (disposing)
             {
+                UnwireAsyncVirtualSource();
                 RemoveClockSubscribed();
                 ZeroTheme.ThemeChanged -= OnThemeChanged;
                 _summaryCts?.Cancel();

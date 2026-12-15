@@ -14,6 +14,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 - Expand the WinForms `ZGrid` `RepositoryItem*` matrix with ProgressBar, ButtonEdit, MemoEdit,
   ImageComboBox, Sparkline, HyperLinkEdit, TokenEdit, and ColorEdit repository items.
+- WinForms `ZGrid`: attach `AsyncVirtualGridSource` / `ChunkLoaded` with coalesced row-range
+  invalidation (Core `"..."` shimmer until chunks load).
 - `ZeroUI.Core`, `ZeroUI.Core.Adapters`, `ZeroUI.Historian.Sqlite`, both metapackages and all
   16 framework cluster packages (8 per framework) now take their version from
   `ZeroUI/Directory.Build.props` instead of the root `PlatformVersion`. Override for ad-hoc packs
