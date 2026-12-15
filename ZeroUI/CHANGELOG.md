@@ -9,6 +9,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 
 ## Unreleased
 
+### Added
+- WinForms `ZTreeList`: `BeginUpdate`/`EndUpdate`, `FindNode`, clipboard TSV copy, CSV export, print preview, layout JSON round-trip.
+
 ### Changed
 - Added `net10.0` / `net10.0-windows` target frameworks across Core, WinForms, WPF, tests, and demos; suppress WinForms `WFO1000` analyzer noise on .NET 10.
 - Normalized WinForms control naming to canonical `Z*` prefix; `Zero*` / unprefixed aliases are obsolete shims that inherit `Z*` directly (`ZTreeNode`, `ZPivotGrid`, `ZPropertyGrid`, `ZListView`, `ZGridLookupEdit`, `ZWizard`/`ZWizardPage`, dock/nav shims, etc.).
