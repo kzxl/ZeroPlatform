@@ -21,6 +21,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   hit-test uses record height with `GetBandRowAt` / `GetBandRowAtClientY`. Limitations: sequential
   column X (no per-band-row horizontal reflow), selection fill covers the full record, header/band
   chrome and Card/Tile views are unchanged.
+- WinForms `ZGrid.ShowNewItemRow` with `NewItemRowAdding`/`NewItemRowAdded` events.
+
 - `ZeroUI.Core`, `ZeroUI.Core.Adapters`, `ZeroUI.Historian.Sqlite`, both metapackages and all
   16 framework cluster packages (8 per framework) now take their version from
   `ZeroUI/Directory.Build.props` instead of the root `PlatformVersion`. Override for ad-hoc packs
@@ -80,6 +82,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   visible column (laid out with `ZLayoutControl`). OK writes through `IZeroEditableSource.SetCellValue`
   when available; otherwise raises `EditFormCommitted`. `CreateEditForm` / `CommitEditFormValues` support
   hosts and smoke tests that must not show the dialog.
+- `ZeroUI.WinForms.Data` `ZGrid.ShowNewItemRow` reserves a top or bottom insert band, paints a
+  clear add-row cue via `PaintNewItemRowIfEnabled`, and raises `NewItemRowAdding` /
+  `NewItemRowCommitted` on click or Enter when no data row is focused.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
