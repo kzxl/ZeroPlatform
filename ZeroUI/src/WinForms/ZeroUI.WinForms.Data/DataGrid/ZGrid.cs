@@ -2151,6 +2151,7 @@ namespace ZeroUI.WinForms.DataGrid
                                 cellBuffer.Alignment = _columns[c].Alignment;
 
                                 _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                                ApplyFormatRulesToBuffer(c, ref cellBuffer);
 
                                 RECT cellRect = new RECT(Math.Max(pinnedW, unpinnedX), currentY, Math.Min(width, unpinnedX + colW), currentY + _rowHeight);
 
@@ -2279,6 +2280,7 @@ namespace ZeroUI.WinForms.DataGrid
                             cellBuffer.Alignment = _columns[c].Alignment;
 
                             _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
+                            ApplyFormatRulesToBuffer(c, ref cellBuffer);
 
                             RECT cellRect = new RECT(pinnedX, currentY, pinnedX + colW, currentY + _rowHeight);
 
