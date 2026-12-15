@@ -27,6 +27,12 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 - Add `HoverRow` to `ZGridCard` and `GetItemIndexAt` to `ZDescriptions`.
 - `ZOcrRoiDialog`: default to Standard English, add `ZOcrRoiDialogStrings` localization reload,
   flow-layout toolbar without overlap or text clipping, and keyboard shortcuts.
+- Add a bindable data surface to both `ZGrid` controls: `ItemsSource` plus `AutoGenerateColumns`,
+  and a public `RefreshData()`. Sources implementing `INotifyCollectionChanged` or `IBindingList`
+  refresh rows in place; the active grouping, sort, viewport offset and selection survive the
+  mutation, and a refresh requested during an in-flight async sort is replayed when that sort
+  lands. Non-`IList` enumerables (LINQ projections) are mirrored into a typed `List<T>` and
+  re-evaluated on refresh. `SetDataSource` overloads keep their previous behavior.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
