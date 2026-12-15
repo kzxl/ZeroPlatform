@@ -16,6 +16,11 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   ImageComboBox, Sparkline, HyperLinkEdit, TokenEdit, and ColorEdit repository items.
 - WinForms `ZGrid`: attach `AsyncVirtualGridSource` / `ChunkLoaded` with coalesced row-range
   invalidation (Core `"..."` shimmer until chunks load).
+- WinForms `ZGrid` AdvBanded incremental layout: `BandRowCount` multiplies logical record height
+  (`GetRecordHeight`), table paint places cell text by `ZeroColumn.BandRow`/`BandRowSpan`, and
+  hit-test uses record height with `GetBandRowAt` / `GetBandRowAtClientY`. Limitations: sequential
+  column X (no per-band-row horizontal reflow), selection fill covers the full record, header/band
+  chrome and Card/Tile views are unchanged.
 - `ZeroUI.Core`, `ZeroUI.Core.Adapters`, `ZeroUI.Historian.Sqlite`, both metapackages and all
   16 framework cluster packages (8 per framework) now take their version from
   `ZeroUI/Directory.Build.props` instead of the root `PlatformVersion`. Override for ad-hoc packs
