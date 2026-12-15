@@ -22,6 +22,7 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   column X (no per-band-row horizontal reflow), selection fill covers the full record, header/band
   chrome and Card/Tile views are unchanged.
 - WinForms `ZGrid.ShowNewItemRow` with `NewItemRowAdding`/`NewItemRowAdded` events.
+- WinForms `ZGrid` row preview via `PreviewFieldName` / `RowPreviewContent`.
 
 - `ZeroUI.Core`, `ZeroUI.Core.Adapters`, `ZeroUI.Historian.Sqlite`, both metapackages and all
   16 framework cluster packages (8 per framework) now take their version from
@@ -85,6 +86,9 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
 - `ZeroUI.WinForms.Data` `ZGrid.ShowNewItemRow` reserves a top or bottom insert band, paints a
   clear add-row cue via `PaintNewItemRowIfEnabled`, and raises `NewItemRowAdding` /
   `NewItemRowCommitted` on click or Enter when no data row is focused.
+- `ZeroUI.WinForms.Data` `ZGrid` row preview: set `PreviewFieldName` and/or handle
+  `PreviewRowContent` to draw extra text under the focused/selected row (`PreviewRowExtraHeight`
+  overlay band via `PaintRowPreviewIfEnabled`).
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
