@@ -55,6 +55,10 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   partial repaint are coalesced into one flush when the outermost `EndUpdate` exits; deferred repaint rectangles
   are unioned and promoted to a full repaint if the viewport moved meanwhile. Blocks nest, and surplus
   `EndUpdate()` calls are clamped instead of throwing.
+- `ZeroUI.WinForms.Data` `ZGrid` separates targeted refresh from full rebuild: `RefreshCell`, `RefreshRow`,
+  `RefreshHeader`, `RefreshColumnHeaders` and `RefreshCard` take data-source or view indices and repaint only the
+  affected geometry, `GetVisualRowForModelRow` exposes the inverse of `GetModelRowIndex` for the current viewport,
+  and new `RowCountChanged` / `DataSourceChanged` events report structural change without polling.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
