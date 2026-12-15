@@ -48,6 +48,8 @@ a `ui-v<VersionPrefix>` tag. See `.project-rule.md` §Independent Versioning and
   `CustomDrawGroupRow`, `CustomDrawFooterCell`, `CustomDrawCard` and `CustomDrawEmptySpace` take over a region's
   interior through `IZGridDrawTarget` and report `Handled`. Gridlines and borders stay with the grid, the event
   arguments are recycled per frame, and a grid with no handlers pays one null check per region.
+- WinForms `ZGrid` applies `ConditionalRules` / `FormatRules` during paint via `FormatRuleEngine`
+  and `CellStyleToken` (highlight, color-scale, data-bar) for visible cells only.
 
 ### Deprecated
 - No new deprecations. The existing `Z*` renaming shims keep their removal target of `4.0.0`
