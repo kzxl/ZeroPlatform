@@ -487,9 +487,6 @@ namespace ZeroUI.WinForms.DataGrid
 
         private void SetVirtualSourceInternal(IZeroVirtualSource? value)
         {
-            if (!ReferenceEquals(_dataSource, value))
-                UnwireAsyncVirtualSource();
-
             _dataSource = value;
             if (_dataSource != null)
             {
@@ -567,7 +564,7 @@ namespace ZeroUI.WinForms.DataGrid
             _groupedMap.BuildGroups(totalRows, columnIndices, (modelRow, colIdx) =>
             {
                 CellValueBuffer buf = new CellValueBuffer();
-                GetCellValueResolved(modelRow, colIdx, ref buf);
+                _dataSource.GetCellValue(modelRow, colIdx, ref buf);
                 return buf.Text.ToString();
             });
 
@@ -596,7 +593,7 @@ namespace ZeroUI.WinForms.DataGrid
                 _groupedMap.CalculateSummaries(_groupSummaries, (modelRow, colIdx) =>
                 {
                     CellValueBuffer buf = new CellValueBuffer();
-                    GetCellValueResolved(modelRow, colIdx, ref buf);
+                    _dataSource.GetCellValue(modelRow, colIdx, ref buf);
                     var s = buf.Text.ToString();
                     if (double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double val)) return val;
                     if (double.TryParse(s, NumberStyles.Any, CultureInfo.CurrentCulture, out double val2)) return val2;
@@ -777,7 +774,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
                 int footerH = ShowFooter ? _footerHeight : 0;
-                int totalH = ((_dataSource?.TotalRowCount ?? 0) * GetRecordHeight()) + (_enableMasterDetail ? _expandedMasterRows.Count * _detailRowHeight : 0);
+                int totalH = ((_dataSource?.TotalRowCount ?? 0) * _rowHeight) + (_enableMasterDetail ? _expandedMasterRows.Count * _detailRowHeight : 0);
                 int maxScroll = Math.Max(0, totalH - (ClientSize.Height - topOffset - footerH));
                 int clamped = Math.Max(0, Math.Min(maxScroll, value));
                 if (_scrollY != clamped)
@@ -1046,7 +1043,7 @@ namespace ZeroUI.WinForms.DataGrid
                         int c = active[i].Key;
                         string filter = active[i].Value;
                         buf.Reset();
-                        GetCellValueResolved(mRow, c, ref buf);
+                        _dataSource.GetCellValue(mRow, c, ref buf);
                         string cellText = buf.Text.ToString();
                         if (!MatchesFilter(cellText, filter))
                         {
@@ -1072,7 +1069,6 @@ namespace ZeroUI.WinForms.DataGrid
 
             UpdateScrollBars();
             Invalidate();
-            NotifyFilterPanelChanged();
         }
 
         private static bool MatchesFilter(string cellText, string query)
@@ -1208,7 +1204,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (_dataSource is IZeroEditableSource editable && !editable.IsCellEditable(modelRow, colIndex)) return;
 
             CellValueBuffer buf = new CellValueBuffer();
-            GetCellValueResolved(modelRow, colIndex, ref buf);
+            _dataSource.GetCellValue(modelRow, colIndex, ref buf);
             bool isTrue = IsTruthy(buf.Text);
             string curVal = buf.Text.ToString();
             string newVal = isTrue ? "false" : "true";
@@ -1217,11 +1213,7 @@ namespace ZeroUI.WinForms.DataGrid
             CellValidating?.Invoke(this, validatingArgs);
             if (!validatingArgs.Cancel)
             {
-                if (colIndex >= 0 && colIndex < _columns.Count && _columns[colIndex].IsUnbound)
-                {
-                    SetUnboundCellValue(modelRow, colIndex, newVal);
-                }
-                else if (_dataSource is IZeroEditableSource editableSrc)
+                if (_dataSource is IZeroEditableSource editableSrc)
                 {
                     editableSrc.SetCellValue(modelRow, colIndex, newVal);
                 }
@@ -1291,7 +1283,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 int modelRow = _rowIndexMap[r];
                 buf.Reset();
-                GetCellValueResolved(modelRow, columnIndex, ref buf);
+                _dataSource.GetCellValue(modelRow, columnIndex, ref buf);
                 string txt = buf.Text.ToString();
                 if (!string.IsNullOrEmpty(txt))
                 {
@@ -1995,7 +1987,7 @@ namespace ZeroUI.WinForms.DataGrid
 
             int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
             int footerH = ShowFooter ? _footerHeight : 0;
-            int clientH = ClientSize.Height - topOffset - footerH - GetNewItemRowBandHeight();
+            int clientH = ClientSize.Height - topOffset - footerH;
             int totalH = CalculateTotalContentHeight();
             int pinnedW = GetPinnedColumnsWidth();
             int unpinnedW = GetUnpinnedColumnsWidth();
@@ -2047,7 +2039,7 @@ namespace ZeroUI.WinForms.DataGrid
                 int pinnedW = GetPinnedColumnsWidth();
                 int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
                 int footerH = ShowFooter ? _footerHeight : 0;
-                int clientDataHeight = Math.Max(0, height - topOffset - footerH - GetNewItemRowBandHeight());
+                int clientDataHeight = Math.Max(0, height - topOffset - footerH);
 
                 // CardView / TileView Mode Dispatch
                 if (_viewType != GridViewType.Table)
@@ -2062,11 +2054,10 @@ namespace ZeroUI.WinForms.DataGrid
                 {
                     _dibSection.SelectFont(_hFont);
 
-                    int recordH = GetRecordHeight();
                     int startRow = 0;
                     if (!_enableMasterDetail || _expandedMasterRows.Count == 0)
                     {
-                        startRow = Math.Max(0, _scrollY / recordH);
+                        startRow = Math.Max(0, _scrollY / _rowHeight);
                     }
                     else
                     {
@@ -2075,7 +2066,7 @@ namespace ZeroUI.WinForms.DataGrid
                             startRow++;
                         }
                     }
-                    int visibleRowCount = (clientDataHeight / Math.Max(1, recordH)) + 4;
+                    int visibleRowCount = (clientDataHeight / _rowHeight) + 4;
                     int endRow = Math.Min(totalRows - 1, startRow + visibleRowCount);
 
                     CellValueBuffer cellBuffer = new CellValueBuffer();
@@ -2116,7 +2107,7 @@ namespace ZeroUI.WinForms.DataGrid
                         int modelRow = GetModelRowIndex(r);
                         if (modelRow < 0)
                         {
-                            currentY += recordH;
+                            currentY += _rowHeight;
                             continue;
                         }
 
@@ -2124,8 +2115,8 @@ namespace ZeroUI.WinForms.DataGrid
 
                         uint rowBg = isSelected ? _selectedBgColor : ((_showAlternatingRowColors && r % 2 == 1) ? _altRowBgColor : _rowBgColor);
 
-                        // Row background (full logical record height in AdvBanded mode)
-                        _dibSection.FillRectangle(0, currentY, width, recordH, rowBg);
+                        // Row background
+                        _dibSection.FillRectangle(0, currentY, width, _rowHeight, rowBg);
 
                         // (A) Draw Unpinned Cells (shifted by -_scrollX)
                         int unpinnedX = pinnedW - _scrollX;
@@ -2142,29 +2133,27 @@ namespace ZeroUI.WinForms.DataGrid
                                 cellBuffer.BackColor = rowBg;
                                 cellBuffer.Alignment = _columns[c].Alignment;
 
-                                GetCellValueResolved(modelRow, c, ref cellBuffer);
+                                _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
 
-                                GetBandCellVerticalBounds(_columns[c], out int bandYOff, out int bandCellH);
-                                int cellTop = currentY + bandYOff;
-                                RECT cellRect = new RECT(Math.Max(pinnedW, unpinnedX), cellTop, Math.Min(width, unpinnedX + colW), cellTop + bandCellH);
+                                RECT cellRect = new RECT(Math.Max(pinnedW, unpinnedX), currentY, Math.Min(width, unpinnedX + colW), currentY + _rowHeight);
 
                                 if (cellBuffer.HasCustomBackground)
                                 {
-                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top, cellRect.Right - cellRect.Left, bandCellH, cellBuffer.BackColor);
+                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top, cellRect.Right - cellRect.Left, _rowHeight, cellBuffer.BackColor);
                                 }
 
                                 bool isBlockSelected = (_selectionMode == ZeroGridSelectionMode.Block && _selectedBlock.Contains(r, c));
                                 if (isBlockSelected)
                                 {
-                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top, cellRect.Right - cellRect.Left, bandCellH, _selectedBgColor);
+                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top, cellRect.Right - cellRect.Left, _rowHeight, _selectedBgColor);
                                     if (r == _selectedBlock.TopRow)
                                         _dibSection.FillRectangle(cellRect.Left, cellRect.Top, cellRect.Right - cellRect.Left, 2, _pinnedBorderColor);
                                     if (r == _selectedBlock.BottomRow)
-                                        _dibSection.FillRectangle(cellRect.Left, cellRect.Top + bandCellH - 2, cellRect.Right - cellRect.Left, 2, _pinnedBorderColor);
+                                        _dibSection.FillRectangle(cellRect.Left, cellRect.Top + _rowHeight - 2, cellRect.Right - cellRect.Left, 2, _pinnedBorderColor);
                                     if (c == _selectedBlock.LeftColumn)
-                                        _dibSection.FillRectangle(cellRect.Left, cellRect.Top, 2, bandCellH, _pinnedBorderColor);
+                                        _dibSection.FillRectangle(cellRect.Left, cellRect.Top, 2, _rowHeight, _pinnedBorderColor);
                                     if (c == _selectedBlock.RightColumn)
-                                        _dibSection.FillRectangle(cellRect.Right - 2, cellRect.Top, 2, bandCellH, _pinnedBorderColor);
+                                        _dibSection.FillRectangle(cellRect.Right - 2, cellRect.Top, 2, _rowHeight, _pinnedBorderColor);
                                 }
 
                                 bool isMergedWithPrevious = false;
@@ -2174,7 +2163,7 @@ namespace ZeroUI.WinForms.DataGrid
                                     if (prevModelRow >= 0)
                                     {
                                         CellValueBuffer prevBuf = new CellValueBuffer();
-                                        GetCellValueResolved(prevModelRow, c, ref prevBuf);
+                                        _dataSource.GetCellValue(prevModelRow, c, ref prevBuf);
                                         if (cellBuffer.Text.SequenceEqual(prevBuf.Text)) isMergedWithPrevious = true;
                                     }
                                 }
@@ -2186,17 +2175,17 @@ namespace ZeroUI.WinForms.DataGrid
                                         bool isChecked = IsTruthy(cellBuffer.Text);
                                         int cbSize = 15;
                                         int cbX = unpinnedX + (colW - cbSize) / 2;
-                                        int cbY = cellTop + (bandCellH - cbSize) / 2;
+                                        int cbY = currentY + (_rowHeight - cbSize) / 2;
                                         DrawCheckBoxGlyph(cbX, cbY, cbSize, isChecked ? CheckState.Checked : CheckState.Unchecked);
                                     }
                                     else if (cellBuffer.DataBarPercent >= 0.0f)
                                     {
                                         float clamped = Math.Max(0.0f, Math.Min(1.0f, cellBuffer.DataBarPercent));
-                                        int barH = Math.Max(6, bandCellH - 8);
+                                        int barH = Math.Max(6, _rowHeight - 8);
                                         int barMaxW = Math.Max(0, colW - 16);
                                         int barFillW = (int)(barMaxW * clamped);
                                         int barX = unpinnedX + 8;
-                                        int barY = cellTop + (bandCellH - barH) / 2;
+                                        int barY = currentY + (_rowHeight - barH) / 2;
                                         _dibSection.FillRectangle(barX, barY, barMaxW, barH, _altRowBgColor);
                                         if (barFillW > 0)
                                         {
@@ -2204,21 +2193,21 @@ namespace ZeroUI.WinForms.DataGrid
                                         }
                                         if (!cellBuffer.Text.IsEmpty)
                                         {
-                                            RECT textRect = new RECT(unpinnedX + 4, cellTop, unpinnedX + colW - 4, cellTop + bandCellH);
+                                            RECT textRect = new RECT(unpinnedX + 4, currentY, unpinnedX + colW - 4, currentY + _rowHeight);
                                             _dibSection.DrawText(cellBuffer.Text, ref textRect, cellBuffer.TextColor, cellBuffer.Alignment, textHeight);
                                         }
                                     }
                                     else
                                     {
-                                        RECT textRect = new RECT(unpinnedX + 4, cellTop, unpinnedX + colW - 4, cellTop + bandCellH);
+                                        RECT textRect = new RECT(unpinnedX + 4, currentY, unpinnedX + colW - 4, currentY + _rowHeight);
                                         _dibSection.DrawText(cellBuffer.Text, ref textRect, cellBuffer.TextColor, cellBuffer.Alignment, textHeight);
                                     }
                                 }
 
-                                // Vertical Gridline spans full logical record
+                                // Vertical Gridline
                                 if (_showGridLines)
                                 {
-                                    _dibSection.FillRectangle(unpinnedX + colW - 1, currentY, 1, recordH, _gridLineColor);
+                                    _dibSection.FillRectangle(unpinnedX + colW - 1, currentY, 1, _rowHeight, _gridLineColor);
                                 }
                             }
 
@@ -2230,14 +2219,14 @@ namespace ZeroUI.WinForms.DataGrid
                         if (_enableMasterDetail)
                         {
                             bool isExp = _expandedMasterRows.Contains(r);
-                            _dibSection.FillRectangle(0, currentY, _masterDetailColumnWidth, recordH, rowBg);
+                            _dibSection.FillRectangle(0, currentY, _masterDetailColumnWidth, _rowHeight, rowBg);
                             int gSize = 14;
                             int gx = (_masterDetailColumnWidth - gSize) / 2;
-                            int gy = currentY + (recordH - gSize) / 2;
+                            int gy = currentY + (_rowHeight - gSize) / 2;
                             DrawMasterDetailGlyph(gx, gy, gSize, isExp);
                             if (_showGridLines)
                             {
-                                _dibSection.FillRectangle(_masterDetailColumnWidth - 1, currentY, 1, recordH, _gridLineColor);
+                                _dibSection.FillRectangle(_masterDetailColumnWidth - 1, currentY, 1, _rowHeight, _gridLineColor);
                             }
                             pinnedX += _masterDetailColumnWidth;
                         }
@@ -2246,11 +2235,11 @@ namespace ZeroUI.WinForms.DataGrid
                         {
                             int cbSize = 16;
                             int cbX = pinnedX + (CheckBoxColWidth - cbSize) / 2;
-                            int cbY = currentY + (recordH - cbSize) / 2;
+                            int cbY = currentY + (_rowHeight - cbSize) / 2;
                             DrawCheckBoxGlyph(cbX, cbY, cbSize, isSelected ? CheckState.Checked : CheckState.Unchecked);
                             if (_showGridLines)
                             {
-                                _dibSection.FillRectangle(pinnedX + CheckBoxColWidth - 1, currentY, 1, recordH, _gridLineColor);
+                                _dibSection.FillRectangle(pinnedX + CheckBoxColWidth - 1, currentY, 1, _rowHeight, _gridLineColor);
                             }
                             pinnedX += CheckBoxColWidth;
                         }
@@ -2266,29 +2255,27 @@ namespace ZeroUI.WinForms.DataGrid
                             cellBuffer.BackColor = rowBg;
                             cellBuffer.Alignment = _columns[c].Alignment;
 
-                            GetCellValueResolved(modelRow, c, ref cellBuffer);
+                            _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
 
-                            GetBandCellVerticalBounds(_columns[c], out int pinBandYOff, out int pinBandH);
-                            int pinCellTop = currentY + pinBandYOff;
-                            RECT cellRect = new RECT(pinnedX, pinCellTop, pinnedX + colW, pinCellTop + pinBandH);
+                            RECT cellRect = new RECT(pinnedX, currentY, pinnedX + colW, currentY + _rowHeight);
 
                             if (cellBuffer.HasCustomBackground)
                             {
-                                _dibSection.FillRectangle(cellRect.Left, cellRect.Top, colW, pinBandH, cellBuffer.BackColor);
+                                _dibSection.FillRectangle(cellRect.Left, cellRect.Top, colW, _rowHeight, cellBuffer.BackColor);
                             }
 
                             bool isBlockSelected = (_selectionMode == ZeroGridSelectionMode.Block && _selectedBlock.Contains(r, c));
                             if (isBlockSelected)
                             {
-                                _dibSection.FillRectangle(cellRect.Left, cellRect.Top, colW, pinBandH, _selectedBgColor);
+                                _dibSection.FillRectangle(cellRect.Left, cellRect.Top, colW, _rowHeight, _selectedBgColor);
                                 if (r == _selectedBlock.TopRow)
                                     _dibSection.FillRectangle(cellRect.Left, cellRect.Top, colW, 2, _pinnedBorderColor);
                                 if (r == _selectedBlock.BottomRow)
-                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top + pinBandH - 2, colW, 2, _pinnedBorderColor);
+                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top + _rowHeight - 2, colW, 2, _pinnedBorderColor);
                                 if (c == _selectedBlock.LeftColumn)
-                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top, 2, pinBandH, _pinnedBorderColor);
+                                    _dibSection.FillRectangle(cellRect.Left, cellRect.Top, 2, _rowHeight, _pinnedBorderColor);
                                 if (c == _selectedBlock.RightColumn)
-                                    _dibSection.FillRectangle(cellRect.Right - 2, cellRect.Top, 2, pinBandH, _pinnedBorderColor);
+                                    _dibSection.FillRectangle(cellRect.Right - 2, cellRect.Top, 2, _rowHeight, _pinnedBorderColor);
                             }
 
                             bool isMergedWithPrevious = false;
@@ -2298,7 +2285,7 @@ namespace ZeroUI.WinForms.DataGrid
                                 if (prevModelRow >= 0)
                                 {
                                     CellValueBuffer prevBuf = new CellValueBuffer();
-                                    GetCellValueResolved(prevModelRow, c, ref prevBuf);
+                                    _dataSource.GetCellValue(prevModelRow, c, ref prevBuf);
                                     if (cellBuffer.Text.SequenceEqual(prevBuf.Text)) isMergedWithPrevious = true;
                                 }
                             }
@@ -2310,17 +2297,17 @@ namespace ZeroUI.WinForms.DataGrid
                                     bool isChecked = IsTruthy(cellBuffer.Text);
                                     int cbSize = 15;
                                     int cbX = pinnedX + (colW - cbSize) / 2;
-                                    int cbY = pinCellTop + (pinBandH - cbSize) / 2;
+                                    int cbY = currentY + (_rowHeight - cbSize) / 2;
                                     DrawCheckBoxGlyph(cbX, cbY, cbSize, isChecked ? CheckState.Checked : CheckState.Unchecked);
                                 }
                                 else if (cellBuffer.DataBarPercent >= 0.0f)
                                 {
                                     float clamped = Math.Max(0.0f, Math.Min(1.0f, cellBuffer.DataBarPercent));
-                                    int barH = Math.Max(6, pinBandH - 8);
+                                    int barH = Math.Max(6, _rowHeight - 8);
                                     int barMaxW = Math.Max(0, colW - 16);
                                     int barFillW = (int)(barMaxW * clamped);
                                     int barX = pinnedX + 8;
-                                    int barY = pinCellTop + (pinBandH - barH) / 2;
+                                    int barY = currentY + (_rowHeight - barH) / 2;
                                     _dibSection.FillRectangle(barX, barY, barMaxW, barH, _altRowBgColor);
                                     if (barFillW > 0)
                                     {
@@ -2328,26 +2315,27 @@ namespace ZeroUI.WinForms.DataGrid
                                     }
                                     if (!cellBuffer.Text.IsEmpty)
                                     {
-                                        RECT textRect = new RECT(pinnedX + 4, pinCellTop, pinnedX + colW - 4, pinCellTop + pinBandH);
+                                        RECT textRect = new RECT(pinnedX + 4, currentY, pinnedX + colW - 4, currentY + _rowHeight);
                                         _dibSection.DrawText(cellBuffer.Text, ref textRect, cellBuffer.TextColor, cellBuffer.Alignment, textHeight);
                                     }
                                 }
                                 else
                                 {
-                                    RECT textRect = new RECT(pinnedX + 4, pinCellTop, pinnedX + colW - 4, pinCellTop + pinBandH);
+                                    RECT textRect = new RECT(pinnedX + 4, currentY, pinnedX + colW - 4, currentY + _rowHeight);
                                     _dibSection.DrawText(cellBuffer.Text, ref textRect, cellBuffer.TextColor, cellBuffer.Alignment, textHeight);
                                 }
                             }
 
+                            // Vertical Gridline
                             if (_showGridLines)
                             {
-                                _dibSection.FillRectangle(cellRect.Right - 1, currentY, 1, recordH, _gridLineColor);
+                                _dibSection.FillRectangle(cellRect.Right - 1, currentY, 1, _rowHeight, _gridLineColor);
                             }
 
                             pinnedX += colW;
                         }
 
-                        // Horizontal Gridline at bottom of logical record
+                        // Horizontal Gridline (draw per cell if merging is used to avoid cutting through merged cells)
                         bool hasAnyMerge = false;
                         for (int mc = 0; mc < totalCols; mc++)
                         {
@@ -2358,7 +2346,7 @@ namespace ZeroUI.WinForms.DataGrid
                         {
                             if (_showGridLines)
                             {
-                                _dibSection.FillRectangle(0, currentY + recordH - 1, width, 1, _gridLineColor);
+                                _dibSection.FillRectangle(0, currentY + _rowHeight - 1, width, 1, _gridLineColor);
                             }
                         }
                         else
@@ -2377,9 +2365,9 @@ namespace ZeroUI.WinForms.DataGrid
                                         if (nextMRow >= 0)
                                         {
                                             CellValueBuffer nextBuf = new CellValueBuffer();
-                                            GetCellValueResolved(nextMRow, c, ref nextBuf);
+                                            _dataSource.GetCellValue(nextMRow, c, ref nextBuf);
                                             cellBuffer.Reset();
-                                            GetCellValueResolved(modelRow, c, ref cellBuffer);
+                                            _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
                                             if (cellBuffer.Text.SequenceEqual(nextBuf.Text)) mergesNext = true;
                                         }
                                     }
@@ -2389,7 +2377,7 @@ namespace ZeroUI.WinForms.DataGrid
                                         int segRight = Math.Min(width, hUnpinnedX + colW);
                                         if (segRight > segLeft)
                                         {
-                                            _dibSection.FillRectangle(segLeft, currentY + recordH - 1, segRight - segLeft, 1, _gridLineColor);
+                                            _dibSection.FillRectangle(segLeft, currentY + _rowHeight - 1, segRight - segLeft, 1, _gridLineColor);
                                         }
                                     }
                                 }
@@ -2399,12 +2387,12 @@ namespace ZeroUI.WinForms.DataGrid
                             int hPinnedX = 0;
                             if (_enableMasterDetail)
                             {
-                                _dibSection.FillRectangle(0, currentY + recordH - 1, _masterDetailColumnWidth, 1, _gridLineColor);
+                                _dibSection.FillRectangle(0, currentY + _rowHeight - 1, _masterDetailColumnWidth, 1, _gridLineColor);
                                 hPinnedX += _masterDetailColumnWidth;
                             }
                             if (_showCheckBoxSelectorColumn)
                             {
-                                _dibSection.FillRectangle(hPinnedX, currentY + recordH - 1, CheckBoxColWidth, 1, _gridLineColor);
+                                _dibSection.FillRectangle(hPinnedX, currentY + _rowHeight - 1, CheckBoxColWidth, 1, _gridLineColor);
                                 hPinnedX += CheckBoxColWidth;
                             }
 
@@ -2421,15 +2409,15 @@ namespace ZeroUI.WinForms.DataGrid
                                         if (nextMRow >= 0)
                                         {
                                             CellValueBuffer nextBuf = new CellValueBuffer();
-                                            GetCellValueResolved(nextMRow, c, ref nextBuf);
+                                            _dataSource.GetCellValue(nextMRow, c, ref nextBuf);
                                             cellBuffer.Reset();
-                                            GetCellValueResolved(modelRow, c, ref cellBuffer);
+                                            _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
                                             if (cellBuffer.Text.SequenceEqual(nextBuf.Text)) mergesNext = true;
                                         }
                                     }
                                     if (!mergesNext)
                                     {
-                                        _dibSection.FillRectangle(hPinnedX, currentY + recordH - 1, colW, 1, _gridLineColor);
+                                        _dibSection.FillRectangle(hPinnedX, currentY + _rowHeight - 1, colW, 1, _gridLineColor);
                                     }
                                     hPinnedX += colW;
                                 }
@@ -2438,18 +2426,18 @@ namespace ZeroUI.WinForms.DataGrid
 
                         if (_enableMasterDetail && _expandedMasterRows.Contains(r))
                         {
-                            int detailY = currentY + recordH;
+                            int detailY = currentY + _rowHeight;
                             int detailH = _detailRowHeight;
                             _dibSection.FillRectangle(0, detailY, width, detailH, ToBgr(ZeroTheme.Colors.HeaderBackground));
                             _dibSection.FillRectangle(0, detailY, _masterDetailColumnWidth, detailH, _headerBgColor);
                             _dibSection.FillRectangle(_masterDetailColumnWidth - 1, detailY, 1, detailH, _pinnedBorderColor);
                             _dibSection.FillRectangle(0, detailY + detailH - 1, width, 1, _gridLineColor);
 
-                            currentY += recordH + detailH;
+                            currentY += _rowHeight + detailH;
                         }
                         else
                         {
-                            currentY += recordH;
+                            currentY += _rowHeight;
                         }
                     }
 
@@ -2777,7 +2765,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (firstVisibleCol >= 0)
                 {
                     cellBuffer.Reset();
-                    GetCellValueResolved(modelRow, firstVisibleCol, ref cellBuffer);
+                    _dataSource.GetCellValue(modelRow, firstVisibleCol, ref cellBuffer);
                     RECT titleRect = new RECT(cx + 10, fieldY, cx + cw - 10, fieldY + textHeight + 2);
                     _dibSection.DrawText(cellBuffer.Text, ref titleRect, isSelected ? 0x00FFFFFFu : titleColor, CellAlignment.Left, textHeight);
                     fieldY += textHeight + 6;
@@ -2796,7 +2784,7 @@ namespace ZeroUI.WinForms.DataGrid
                     if (fieldY + textHeight > maxFieldY) break;
 
                     cellBuffer.Reset();
-                    GetCellValueResolved(modelRow, c, ref cellBuffer);
+                    _dataSource.GetCellValue(modelRow, c, ref cellBuffer);
 
                     if (_viewType == GridViewType.TileView && fieldCount >= 2) break;
 
@@ -3083,20 +3071,40 @@ namespace ZeroUI.WinForms.DataGrid
             int footerH = ShowFooter ? _footerHeight : 0;
             int clientDataHeight = Math.Max(0, ClientSize.Height - topOffset - footerH);
 
-            int recordH = GetRecordHeight();
-            if (rowY + recordH <= topOffset || rowY >= topOffset + clientDataHeight) return;
-
-            Rectangle cellRect = GetBandAwareCellRectangle(visualRow, columnIndex);
-            if (cellRect.Width <= 0 || cellRect.Height <= 0) return;
+            if (rowY + _rowHeight <= topOffset || rowY >= topOffset + clientDataHeight) return;
 
             int pinnedW = GetPinnedColumnsWidth();
-            if (!_columns[columnIndex].IsPinned)
+            int[] colWidths = GetVisibleColumnWidths();
+            int colX;
+
+            if (_columns[columnIndex].IsPinned)
             {
-                int left = Math.Max(pinnedW, cellRect.Left);
-                int right = Math.Min(ClientSize.Width, cellRect.Right);
-                if (right <= left) return;
-                cellRect = new Rectangle(left, cellRect.Top, right - left, cellRect.Height);
+                colX = (_enableMasterDetail ? _masterDetailColumnWidth : 0) + (_showCheckBoxSelectorColumn ? CheckBoxColWidth : 0);
+                for (int c = 0; c < columnIndex; c++)
+                {
+                    if (_columns[c].IsVisible && _columns[c].IsPinned)
+                        colX += colWidths[c];
+                }
             }
+            else
+            {
+                colX = pinnedW - _scrollX;
+                for (int c = 0; c < columnIndex; c++)
+                {
+                    if (_columns[c].IsVisible && !_columns[c].IsPinned)
+                        colX += colWidths[c];
+                }
+            }
+
+            int colW = colWidths[columnIndex];
+            if (colX + colW <= (columnIndex < _columns.Count && _columns[columnIndex].IsPinned ? 0 : pinnedW) || colX >= ClientSize.Width)
+                return;
+
+            Rectangle cellRect = new Rectangle(
+                Math.Max(columnIndex < _columns.Count && _columns[columnIndex].IsPinned ? 0 : pinnedW, colX),
+                rowY,
+                Math.Min(ClientSize.Width - colX, colW),
+                _rowHeight);
 
             Invalidate(cellRect);
         }
@@ -3110,7 +3118,7 @@ namespace ZeroUI.WinForms.DataGrid
 
             int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
             int rowY = topOffset + GetRowY(visualRow) - _scrollY;
-            int totalRowH = GetRecordHeight() + (IsMasterRowExpanded(visualRow) ? _detailRowHeight : 0);
+            int totalRowH = _rowHeight + (IsMasterRowExpanded(visualRow) ? _detailRowHeight : 0);
             int footerH = ShowFooter ? _footerHeight : 0;
             int clientDataHeight = Math.Max(0, ClientSize.Height - topOffset - footerH);
 
@@ -3124,9 +3132,6 @@ namespace ZeroUI.WinForms.DataGrid
         {
             base.OnMouseDown(e);
             Focus();
-
-            if (TryActivateNewItemRowAt(e.Location))
-                return;
 
             if (_viewType != GridViewType.Table)
             {
@@ -3151,7 +3156,7 @@ namespace ZeroUI.WinForms.DataGrid
                     if (clickedRow >= 0 && clickedRow < VisualRowCount)
                     {
                         int rowTop = effHeaderH + autoFilterH + GetRowY(clickedRow) - _scrollY;
-                        if (e.Y >= rowTop && e.Y < rowTop + GetRecordHeight())
+                        if (e.Y >= rowTop && e.Y < rowTop + _rowHeight)
                         {
                             if (_isEditing) CommitEdit();
                             ToggleMasterRow(clickedRow);
@@ -3163,7 +3168,7 @@ namespace ZeroUI.WinForms.DataGrid
                     e.X,
                     e.Y,
                     effHeaderH,
-                    GetRecordHeight(),
+                    _rowHeight,
                     _scrollX,
                     _scrollY,
                     GetVisibleColumnWidths(),
@@ -3337,7 +3342,7 @@ namespace ZeroUI.WinForms.DataGrid
                     e.X,
                     e.Y,
                     effHeaderH,
-                    GetRecordHeight(),
+                    _rowHeight,
                     _scrollX,
                     _scrollY,
                     GetVisibleColumnWidths(),
@@ -3369,7 +3374,7 @@ namespace ZeroUI.WinForms.DataGrid
                     e.X,
                     e.Y,
                     effHeaderH,
-                    GetRecordHeight(),
+                    _rowHeight,
                     _scrollX,
                     _scrollY,
                     GetVisibleColumnWidths(),
@@ -3389,8 +3394,6 @@ namespace ZeroUI.WinForms.DataGrid
 
                 if (hit.Region == HitRegion.Cell)
                 {
-                    // Map Y within the logical record to BandRow for AdvBanded edit placement.
-                    _ = GetBandRowAtClientY(hit.RowIndex, e.Y);
                     if (_allowCellEditing)
                     {
                         StartEdit(hit.RowIndex, hit.ColumnIndex);
@@ -3414,7 +3417,7 @@ namespace ZeroUI.WinForms.DataGrid
                     e.X,
                     e.Y,
                     effHeaderH,
-                    GetRecordHeight(),
+                    _rowHeight,
                     _scrollX,
                     _scrollY,
                     GetVisibleColumnWidths(),
@@ -3476,7 +3479,7 @@ namespace ZeroUI.WinForms.DataGrid
                 e.X,
                 e.Y,
                 effHeaderH,
-                GetRecordHeight(),
+                _rowHeight,
                 _scrollX,
                 _scrollY,
                 GetVisibleColumnWidths(),
@@ -3715,7 +3718,7 @@ namespace ZeroUI.WinForms.DataGrid
                 for (int i = 0; i < sampleCount; i++)
                 {
                     int modelRow = _rowIndexMap[i];
-                    GetCellValueResolved(modelRow, columnIndex, ref buf);
+                    _dataSource.GetCellValue(modelRow, columnIndex, ref buf);
                     if (buf.Text.Length > 0)
                     {
                         int w = TextRenderer.MeasureText(buf.Text.ToString(), Font).Width + 24;
@@ -3913,11 +3916,6 @@ namespace ZeroUI.WinForms.DataGrid
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (TryActivateNewItemRowKey(e))
-            {
-                e.Handled = true;
-                return;
-            }
             if (e.Control && e.KeyCode == Keys.C)
             {
                 CopySelectionToClipboard();
@@ -3987,9 +3985,8 @@ namespace ZeroUI.WinForms.DataGrid
         public void EnsureRowVisible(int visualRowIndex)
         {
             if (visualRowIndex < 0 || visualRowIndex >= _rowIndexMap.ActiveCount) return;
-            int recordH = GetRecordHeight();
-            int rowTop = GetRowY(visualRowIndex);
-            int rowBottom = rowTop + recordH;
+            int rowTop = visualRowIndex * _rowHeight;
+            int rowBottom = rowTop + _rowHeight;
             int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
             int footerH = ShowFooter ? _footerHeight : 0;
             int viewH = ClientSize.Height - topOffset - footerH;
@@ -4037,7 +4034,7 @@ namespace ZeroUI.WinForms.DataGrid
                         if (c < 0 || c >= _columns.Count || !_columns[c].IsVisible) continue;
                         if (!bFirstCol) bsb.Append('\t');
                         bbuf.Reset();
-                        GetCellValueResolved(modelRow, c, ref bbuf);
+                        _dataSource.GetCellValue(modelRow, c, ref bbuf);
                         bsb.Append(bbuf.Text.ToString());
                         bFirstCol = false;
                     }
@@ -4096,7 +4093,7 @@ namespace ZeroUI.WinForms.DataGrid
                     if (!_columns[c].IsVisible) continue;
                     if (!firstCol) sb.Append('\t');
                     buf.Reset();
-                    GetCellValueResolved(modelRow, c, ref buf);
+                    _dataSource.GetCellValue(modelRow, c, ref buf);
                     sb.Append(buf.Text.ToString());
                     firstCol = false;
                 }
@@ -4188,7 +4185,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (modelRow >= 0)
                 {
                     buf.Reset();
-                    GetCellValueResolved(modelRow, columnIndex, ref buf);
+                    _dataSource.GetCellValue(modelRow, columnIndex, ref buf);
                     string val = buf.Text.ToString();
                     distinctValues.Add(string.IsNullOrEmpty(val) ? "(Blanks)" : val);
                     if (distinctValues.Count >= 1000) break;
@@ -4225,7 +4222,6 @@ namespace ZeroUI.WinForms.DataGrid
             if (_columnValueFilters.Count == 0)
             {
                 ApplyFilter(null);
-                NotifyFilterPanelChanged();
                 return;
             }
 
@@ -4236,7 +4232,7 @@ namespace ZeroUI.WinForms.DataGrid
                 foreach (var kvp in _columnValueFilters)
                 {
                     buf.Reset();
-                    GetCellValueResolved(modelRow, kvp.Key, ref buf);
+                    _dataSource.GetCellValue(modelRow, kvp.Key, ref buf);
                     string val = buf.Text.ToString();
                     if (string.IsNullOrEmpty(val)) val = "(Blanks)";
                     if (!kvp.Value.Contains(val))
@@ -4246,7 +4242,6 @@ namespace ZeroUI.WinForms.DataGrid
                 }
                 return true;
             });
-            NotifyFilterPanelChanged();
         }
 
         private ColumnChooserDialog? _columnChooser;
@@ -4294,8 +4289,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 return _cardLayout.TotalHeight;
             }
-            int recordH = GetRecordHeight();
-            return (totalRows * recordH) + (_enableMasterDetail ? _expandedMasterRows.Count * _detailRowHeight : 0);
+            return (totalRows * _rowHeight) + (_enableMasterDetail ? _expandedMasterRows.Count * _detailRowHeight : 0);
         }
 
         public event EventHandler<MasterRowGetChildDataEventArgs>? MasterRowGetChildData;
@@ -4370,12 +4364,11 @@ namespace ZeroUI.WinForms.DataGrid
 
         public int GetRowY(int visualRow)
         {
-            int recordH = GetRecordHeight();
             if (!_enableMasterDetail || _expandedMasterRows.Count == 0)
             {
-                return visualRow * recordH;
+                return visualRow * _rowHeight;
             }
-            return (visualRow * recordH) + (GetExpandedCountBefore(visualRow) * _detailRowHeight);
+            return (visualRow * _rowHeight) + (GetExpandedCountBefore(visualRow) * _detailRowHeight);
         }
 
         public int GetVisualRowAtClientY(int clientY)
@@ -4387,17 +4380,16 @@ namespace ZeroUI.WinForms.DataGrid
             int relY = clientY - topOffset + _scrollY;
             if (relY < 0) return -1;
 
-            int recordH = GetRecordHeight();
             if (!_enableMasterDetail || _expandedMasterRows.Count == 0)
             {
-                int r = relY / recordH;
+                int r = relY / _rowHeight;
                 return (r >= 0 && r < VisualRowCount) ? r : -1;
             }
 
             int currY = 0;
             for (int r = 0; r < VisualRowCount; r++)
             {
-                int h = recordH + (IsMasterRowExpanded(r) ? _detailRowHeight : 0);
+                int h = _rowHeight + (IsMasterRowExpanded(r) ? _detailRowHeight : 0);
                 if (relY >= currY && relY < currY + h)
                 {
                     return r;
@@ -4484,7 +4476,7 @@ namespace ZeroUI.WinForms.DataGrid
                     if (visualRow < 0 || visualRow >= VisualRowCount) continue;
 
                     int rowTop = topOffset + GetRowY(visualRow) - _scrollY;
-                    int detailY = rowTop + GetRecordHeight();
+                    int detailY = rowTop + _rowHeight;
                     int detailH = _detailRowHeight;
 
                     // Check if detail row intersects with client viewport
@@ -4635,16 +4627,13 @@ namespace ZeroUI.WinForms.DataGrid
         [DefaultValue(1)]
         [Description("Number of sub-rows per logical record in AdvBanded mode.")]
         
-        partial void PaintNewItemRowIfEnabled(int width, int height, int topOffset, int footerH, int textHeight);
+        partial void PaintRowPreviewIfEnabled(int width, int height, int topOffset, int footerH, int textHeight);
         public int BandRowCount
         {
             get => _bandRowCount;
             set
             {
-                int next = Math.Max(1, value);
-                if (_bandRowCount == next) return;
-                _bandRowCount = next;
-                UpdateScrollBars();
+                _bandRowCount = Math.Max(1, value);
                 Invalidate();
             }
         }
@@ -4688,7 +4677,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (modelRow < 0) return string.Empty;
 
             CellValueBuffer buf = new CellValueBuffer();
-            GetCellValueResolved(modelRow, colIndex, ref buf);
+            _dataSource.GetCellValue(modelRow, colIndex, ref buf);
             return buf.Text.ToString();
         }
 
@@ -4718,7 +4707,13 @@ namespace ZeroUI.WinForms.DataGrid
 
         public Rectangle GetCellRectangle(int visualRow, int colIndex)
         {
-            return GetBandAwareCellRectangle(visualRow, colIndex);
+            if (visualRow < 0 || colIndex < 0 || colIndex >= _columns.Count) return Rectangle.Empty;
+
+            int topOffset = EffectiveHeaderHeight + (_showAutoFilterRow ? _autoFilterRowHeight : 0);
+            int cellY = topOffset + GetRowY(visualRow) - _scrollY;
+            int cellX = GetColumnX(colIndex);
+
+            return new Rectangle(cellX, cellY, _columns[colIndex].Width, _rowHeight);
         }
 
         public void StartEdit(int visualRow, int colIndex)
@@ -4757,7 +4752,7 @@ namespace ZeroUI.WinForms.DataGrid
             if (rect.Width <= 0 || rect.Height <= 0) return;
 
             CellValueBuffer buf = new CellValueBuffer();
-            GetCellValueResolved(modelRow, colIndex, ref buf);
+            _dataSource.GetCellValue(modelRow, colIndex, ref buf);
             string val = buf.Text.ToString();
 
             var showingArgs = new CellEditorShowingEventArgs(visualRow, modelRow, colIndex);
@@ -4926,7 +4921,7 @@ namespace ZeroUI.WinForms.DataGrid
                 if (modelRow >= 0)
                 {
                     CellValueBuffer buf = new CellValueBuffer();
-                    GetCellValueResolved(modelRow, colIndex, ref buf);
+                    _dataSource.GetCellValue(modelRow, colIndex, ref buf);
                     string oldText = buf.Text.ToString();
 
                     if (oldText != newText)
@@ -5133,7 +5128,7 @@ namespace ZeroUI.WinForms.DataGrid
             {
                 int mRow = isIdentity ? i : _rowIndexMap[i];
                 buf.Reset();
-                GetCellValueResolved(mRow, colIndex, ref buf);
+                _dataSource.GetCellValue(mRow, colIndex, ref buf);
                 string s = buf.Text.ToString();
                 if (double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double val) ||
                     double.TryParse(s.Replace(",", ""), NumberStyles.Any, CultureInfo.InvariantCulture, out val))
@@ -5292,7 +5287,6 @@ namespace ZeroUI.WinForms.DataGrid
         {
             if (disposing)
             {
-                UnwireAsyncVirtualSource();
                 RemoveClockSubscribed();
                 ZeroTheme.ThemeChanged -= OnThemeChanged;
                 _summaryCts?.Cancel();
