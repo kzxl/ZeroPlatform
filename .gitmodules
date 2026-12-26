@@ -2,3 +2,7 @@
 	path = ZeroUI
 	url = https://github.com/kzxl/ZeroUI.git
 	branch = main
+[submodule "ZeroPrimitives"]
+	path = ZeroPrimitives
+	url = https://github.com/kzxl/ZeroPrimitives.git
+	branch = master

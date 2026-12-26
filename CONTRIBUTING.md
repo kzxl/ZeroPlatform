@@ -36,22 +36,25 @@ ZeroPlatform is organized as an umbrella orchestrator coordinating **28 autonomo
 - Visual Studio 2022 / JetBrains Rider / VS Code
 
 ### Cloning & Building
-1. Clone the platform repository:
+1. Clone the platform repository together with active submodules (`ZeroPrimitives` and `ZeroUI`):
    ```bash
-   git clone https://github.com/kzxl/ZeroPlatform.git
+   git clone --recursive https://github.com/kzxl/ZeroPlatform.git
    cd ZeroPlatform
    ```
-2. Clone or synchronize all 28 satellite repositories:
-   ```powershell
-   .\clone-ecosystem.ps1
-   ```
-3. Build the entire platform solution:
+   For an existing clone, initialize/update submodules with:
    ```bash
-   dotnet build ZeroPlatform.slnx
+   git submodule update --init --recursive
    ```
-4. Run all ecosystem tests:
+2. Build the entire platform solution:
    ```bash
-   dotnet test ZeroPlatform.slnx
+   dotnet build ZeroPlatform.slnx -c Release
+   ```
+3. Run verification tests:
+   ```bash
+   dotnet test ZeroPrimitives/tests/ZeroPrimitives.Tests/ZeroPrimitives.Tests.csproj -c Release
+   dotnet test ZeroUI/tests/ZeroUI.Core.Tests/ZeroUI.Core.Tests.csproj -c Release
+   dotnet test ZeroUI/tests/ZeroUI.Desktop.Tests/ZeroUI.Desktop.Tests.csproj -c Release
+   dotnet test tests/ZeroPlatform.Tests.Integration/ZeroPlatform.Tests.Integration.csproj -c Release
    ```
 
 ---
