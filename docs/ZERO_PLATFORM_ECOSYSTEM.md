@@ -197,30 +197,29 @@ The defining advantage of the ZeroPlatform is its **compound architectural syner
 
 ## 🚀 Cloning and Developing the Full Suite
 
-To clone the entire ZeroPlatform ecosystem into a single unified directory structure:
+`ZeroPrimitives` and `ZeroUI` are independent git submodules; all other C# subsystems are tracked directly inside `ZeroPlatform`:
 
 ```powershell
-# 1. Clone the root orchestrator repository
-git clone https://github.com/kzxl/ZeroPlatform.git
+# Clone ZeroPlatform together with active submodules (ZeroPrimitives, ZeroUI)
+git clone --recursive https://github.com/kzxl/ZeroPlatform.git
 cd ZeroPlatform
 
-# 2. Run the automated ecosystem sync script
-.\clone-ecosystem.ps1
+# For an existing clone:
+git submodule update --init --recursive
 ```
 
-Once cloned, open `ZeroPlatform.slnx` in Visual Studio 2022+ or Rider to build, test, and run the complete suite across all 37 subsystems organized neatly by architectural tier.
+Once cloned, open `ZeroPlatform.slnx` in Visual Studio 2022+ or Rider to build, test, and run the complete suite organized neatly by architectural tier.
 
 ---
 
 ## 🔄 CI/CD Packaging & NuGet Publication
 
-Each individual repository contains `.github/workflows/publish-packages.yml` configured to:
-1. Trigger automatically when a version tag (`v*`) is pushed or a Release is created.
-2. Build and compile for all configured target frameworks in `Release` configuration.
-3. Package `.nupkg` with embedded symbols and source linking.
-4. Publish automatically to:
-   - **GitHub Packages**: `https://nuget.pkg.github.com/kzxl/index.json`
-   - **NuGet.org**: via OIDC Trusted Publishing or `NUGET_API_KEY`.
+`.github/workflows/publish-packages.yml` runs independently across three repositories:
+- **`kzxl/ZeroPlatform`** (`v*` tag): builds, tests, packs, and publishes Tier 0B–5 platform packages (excluding `ZeroPrimitives.Core` and `ZeroUI.*`).
+- **`kzxl/ZeroPrimitives`** (`v*` tag): publishes `ZeroPrimitives.Core` with Tier-0A zero-dependency checks.
+- **`kzxl/ZeroUI`** (`v*` tag): publishes the 21-package `ZeroUI.*` family with whole-family lockstep and upstream NuGet verification.
+
+All three workflows publish to **NuGet.org** via OIDC Trusted Publishing (`NuGet/login@v1`, fallback `NUGET_API_KEY`).
 
 ---
 

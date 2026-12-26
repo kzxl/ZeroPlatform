@@ -8,7 +8,9 @@
 
 ## 1. Purpose & Scope
 
-This specification establishes official GitHub metadata, short repository descriptions, searchable topic tags, tier classification badges, and dependency boundaries for all **40 autonomous satellite repositories** and the root orchestrator in the `kzxl` organization.
+This specification establishes official GitHub metadata, short repository descriptions, searchable topic tags, tier classification badges, and dependency boundaries for all **40 subsystems** and the root orchestrator in the `kzxl` organization.
+
+> **Repository Status Note (2026-12-26):** `ZeroPrimitives` (`kzxl/ZeroPrimitives`, branch `master`) and `ZeroUI` (`kzxl/ZeroUI`, branch `main`) are **active standalone repositories** mounted into `kzxl/ZeroPlatform` as git submodules. The remaining subsystems are developed directly inside `kzxl/ZeroPlatform` while their legacy standalone repositories remain archived as read-only references.
 
 Maintaining consistent repository descriptions and topic tags ensures:
 1. **Discoverability**: Standardized GitHub Topics make subsystems easily searchable on GitHub and NuGet.

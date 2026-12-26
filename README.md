@@ -21,12 +21,11 @@ As of **v3.0.0**, ZeroPlatform is unified as a **Sovereign Monorepo** containing
 ---
 
 > [!NOTE]
-> ### 🏛️ Sovereign Monorepo Architecture (v3.0.0 Milestone)
-> ZeroPlatform has officially transitioned from 40 fragmented satellite repositories into a unified **Sovereign Monorepo**:
-> - **Atomic Verification**: Cross-cutting changes spanning Tier 0 (Core Foundation) up to Tier 5 (Presentation/UI) are committed, built, and tested atomically with zero cross-version lag.
-> - **Direct Project References**: Full cross-layer navigation and step-into debugging in `ZeroPlatform.slnx` without package caching friction.
-> - **Unified Semantic Versioning**: All 55 NuGet packages publish synchronously under unified release version `3.0.0`.
-> - **Archival of Satellites**: The previous 40 standalone repositories (`https://github.com/kzxl/Zero*`) have been safely archived as read-only references; all active engineering occurs natively in this repository.
+> ### 🏛️ Hybrid Monorepo + Submodule Architecture
+> ZeroPlatform uses a **Hybrid Architecture** combining a cohesive core monorepo with independent git submodules for independently versioned packages:
+> - **Independent Submodules**: [`kzxl/ZeroPrimitives`](https://github.com/kzxl/ZeroPrimitives) (`ZeroPrimitives/`, branch `master`, Tier 0A bedrock) and [`kzxl/ZeroUI`](https://github.com/kzxl/ZeroUI) (`ZeroUI/`, branch `main`, Tier 5 UI suite) are active standalone repositories with their own release cycles, CI/CD pipelines, and Dual-Mode MSBuild support.
+> - **Unified Core Backbone**: The remaining Tier 0B–5 subsystems remain directly tracked in `ZeroPlatform` for atomic cross-layer verification and step-into debugging in `ZeroPlatform.slnx`.
+> - **Archived Satellites**: All other former standalone `kzxl/Zero*` repositories remain archived as read-only historical references; active work takes place here (or in the two active submodule repos above).
 > - **Ecosystem Boundary**: Within the wider **ZeroUniverse**, ZeroPlatform serves as the **Host Tier** (100% C#/.NET), operating alongside **ZeroRust** (Firmware/Systems Tier, Cargo Workspace) and **ZeroEmbedded** (Embedded Tier, C/RTOS/CMake).
 
 ---
@@ -265,7 +264,7 @@ flowchart TB
 
 ## ⚡ Quick Start
 
-### 1. Clone the Repository (Including the `ZeroUI` Submodule)
+### 1. Clone the Repository (Including `ZeroPrimitives` and `ZeroUI` Submodules)
 ```bash
 git clone --recursive https://github.com/kzxl/ZeroPlatform.git
 cd ZeroPlatform
@@ -294,7 +293,7 @@ dotnet pack ZeroPlatform.slnx -c Release -o ./dist/packages
 ```
 
 ### 6. Automated CI/CD & NuGet Trusted Publishing
-ZeroPlatform uses **GitHub Actions OIDC Trusted Publishing** (`NuGet/login@v1`) to securely pack and publish all 55 ecosystem packages to [NuGet.org](https://www.nuget.org/profiles/kzxl) without long-lived API keys. Pushing a release tag (e.g. `v3.1.0`) triggers `.github/workflows/publish-packages.yml`.
+ZeroPlatform uses **GitHub Actions OIDC Trusted Publishing** (`NuGet/login@v1`) to pack and publish platform packages to [NuGet.org](https://www.nuget.org/profiles/kzxl) without long-lived API keys. Pushing a `v*` tag in `ZeroPlatform` triggers `.github/workflows/publish-packages.yml` for Tiers 0B–5; `ZeroPrimitives.Core` and `ZeroUI.*` are released independently via `v*` tags in [`kzxl/ZeroPrimitives`](https://github.com/kzxl/ZeroPrimitives) and [`kzxl/ZeroUI`](https://github.com/kzxl/ZeroUI).
 
 ---
 
