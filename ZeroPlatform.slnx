@@ -142,6 +142,8 @@
     <Project Path="ZeroGraphics/src/ZeroGraphics.Direct2D/ZeroGraphics.Direct2D.csproj" />
     <Project Path="ZeroGraphics/src/ZeroGraphics.DirectX/ZeroGraphics.DirectX.csproj" />
     <Project Path="ZeroGraphics/src/ZeroGraphics.Imaging/ZeroGraphics.Imaging.csproj" />
+    <Project Path="ZeroGraphics/src/ZeroGraphics.Rhi/ZeroGraphics.Rhi.csproj" />
+    <Project Path="ZeroGraphics/src/ZeroGraphics.Vector/ZeroGraphics.Vector.csproj" />
     <Project Path="ZeroGraphics/src/ZeroGraphics.Vision/ZeroGraphics.Vision.csproj" />
     <Project Path="ZeroGraphics/src/ZeroGraphics.Waveform/ZeroGraphics.Waveform.csproj" />
     <Project Path="ZeroGraphics/samples/ZeroGraphics.Samples.Demo/ZeroGraphics.Samples.Demo.csproj" />
