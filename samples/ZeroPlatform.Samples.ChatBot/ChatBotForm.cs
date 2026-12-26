@@ -14,10 +14,10 @@ using ZeroUI.WinForms.Feedback;
 using ZeroUI.WinForms.Layout;
 using ZeroUI.WinForms.Navigation;
 using ZeroUI.WinForms.Theme;
-using ZeroTabPage = ZeroUI.WinForms.Navigation.ZeroTabPage;
-using ZeroTabControl = ZeroUI.WinForms.Navigation.ZeroTabControl;
-using ZeroCard = ZeroUI.WinForms.Containers.ZeroCard;
-using ZeroDescriptions = ZeroUI.WinForms.Containers.ZeroDescriptions;
+using ZeroTabPage = ZeroUI.WinForms.Navigation.TabPageEx;
+using ZeroTabControl = ZeroUI.WinForms.Navigation.TabControlEx;
+using ZeroCard = ZeroUI.WinForms.Containers.ZCard;
+using ZeroDescriptions = ZeroUI.WinForms.Containers.ZDescriptions;
 
 namespace ZeroPlatform.Samples.ChatBot
 {
@@ -284,9 +284,9 @@ namespace ZeroPlatform.Samples.ChatBot
             var subTabs = new ZeroTabControl
             {
                 Dock = DockStyle.Fill,
-                Orientation = ZeroTabOrientation.Horizontal,
+                Orientation = TabOrientation.Horizontal,
                 TabHeight = 34,
-                TabStyle = ZeroTabStyle.Pill
+                TabStyle = TabStyle.Pill
             };
 
             var tabNlu = new ZeroTabPage("Cognitive NLU & State", "🧠", p => BuildNluTab(p));
@@ -310,7 +310,7 @@ namespace ZeroPlatform.Samples.ChatBot
             page.BackColor = Color.FromArgb(15, 23, 42);
             page.Padding = new Padding(8);
 
-            var stack = new ZeroStackPanel
+            var stack = new ZStackPanel
             {
                 Dock = DockStyle.Fill,
                 Orientation = StackOrientation.Vertical,
