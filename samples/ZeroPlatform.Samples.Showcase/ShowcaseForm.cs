@@ -16,6 +16,7 @@ using ZeroPipeline.Nodes.Storage;
 using ZeroPipeline.Nodes.Vision;
 using ZeroPipeline.UI.Models;
 using ZeroPipeline.UI.Studio;
+using ZeroUI.WinForms.Containers;
 using ZeroUI.WinForms.Industrial;
 using ZeroUI.WinForms.Layout;
 using ZeroUI.WinForms.Theme;
@@ -34,7 +35,7 @@ namespace ZeroPlatform.Samples.Showcase
         private InspectionResult? _lastInspectionResult;
         private TimeSeriesLogSinkNode? _tsdbLogger;
         private PlcRegisterSinkNode? _plcSink;
-        private ZeroDescriptions? _descPipeline;
+        private ZDescriptions? _descPipeline;
         private int _pipelineCycleCount = 0;
         private ZeroPipelineStudioControl? _studioControl;
 
@@ -91,7 +92,7 @@ namespace ZeroPlatform.Samples.Showcase
                 AutoScroll = true
             };
 
-            var stack = new ZeroStackPanel
+            var stack = new ZStackPanel
             {
                 Dock = DockStyle.Top,
                 Orientation = StackOrientation.Vertical,
@@ -100,7 +101,7 @@ namespace ZeroPlatform.Samples.Showcase
             };
 
             // 1. Platform Subsystems
-            var cardSys = new ZeroCard
+            var cardSys = new ZCard
             {
                 Title = "Platform Subsystems",
                 Subtitle = "11 Core Repositories & Satellites",
@@ -108,7 +109,7 @@ namespace ZeroPlatform.Samples.Showcase
                 Height = 150
             };
 
-            var descSys = new ZeroDescriptions
+            var descSys = new ZDescriptions
             {
                 Dock = DockStyle.Fill,
                 Columns = 1,
@@ -124,7 +125,7 @@ namespace ZeroPlatform.Samples.Showcase
             stack.Controls.Add(cardSys);
 
             // 2. Hardware Telemetry Card
-            var descCard = new ZeroCard
+            var descCard = new ZCard
             {
                 Title = "DXGI Hardware Telemetry",
                 Subtitle = "Live GPU & Acceleration Metrics",
@@ -132,7 +133,7 @@ namespace ZeroPlatform.Samples.Showcase
                 Height = 190
             };
 
-            var descGpu = new ZeroDescriptions
+            var descGpu = new ZDescriptions
             {
                 Dock = DockStyle.Fill,
                 Columns = 1,
@@ -149,7 +150,7 @@ namespace ZeroPlatform.Samples.Showcase
             stack.Controls.Add(descCard);
 
             // 3. ZeroPipeline Live Workflow Card
-            var pipelineCard = new ZeroCard
+            var pipelineCard = new ZCard
             {
                 Title = "ZeroPipeline Live Workflow",
                 Subtitle = "Real-Time AOI DAG & TSDB Logger",
@@ -157,7 +158,7 @@ namespace ZeroPlatform.Samples.Showcase
                 Height = 230
             };
 
-            _descPipeline = new ZeroDescriptions
+            _descPipeline = new ZDescriptions
             {
                 Dock = DockStyle.Fill,
                 Columns = 1,
@@ -176,14 +177,14 @@ namespace ZeroPlatform.Samples.Showcase
             stack.Controls.Add(pipelineCard);
 
             // 4. Industrial Satellites Expansion Card
-            var satCard = new ZeroCard
+            var satCard = new ZCard
             {
                 Title = "Satellites Subsystem",
                 Subtitle = "5 Active Industrial Expansion Clusters",
                 Width = 340,
                 Height = 175
             };
-            var descSat = new ZeroDescriptions
+            var descSat = new ZDescriptions
             {
                 Dock = DockStyle.Fill,
                 Columns = 1,

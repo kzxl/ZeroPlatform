@@ -15,6 +15,7 @@ using ZeroReports.Thermal;
 using ZeroTwin3D.Engine;
 using ZeroTwin3D.Kinematics;
 using ZeroTwin3D.Sync;
+using ZeroUI.WinForms.Containers;
 using ZeroUI.WinForms.Industrial;
 using ZeroUI.WinForms.Theme;
 
@@ -116,7 +117,7 @@ namespace ZeroPlatform.Samples.Showcase
         #region 1. Charts Section (ZeroCharts)
         private Control BuildChartsSection()
         {
-            var card = new ZeroCard
+            var card = new ZCard
             {
                 Dock = DockStyle.Fill,
                 Title = "📊 High-Density Plots (ZeroCharts)",
@@ -235,7 +236,7 @@ namespace ZeroPlatform.Samples.Showcase
         #region 2. Twin3D Section (ZeroTwin3D)
         private Control BuildTwin3DSection()
         {
-            var card = new ZeroCard
+            var card = new ZCard
             {
                 Dock = DockStyle.Fill,
                 Title = "🤖 Digital Twin Kinematics (ZeroTwin3D)",
@@ -329,7 +330,7 @@ namespace ZeroPlatform.Samples.Showcase
         #region 3. AudioVisual Section (ZeroAudioVisual)
         private Control BuildAudioVisualSection()
         {
-            var card = new ZeroCard
+            var card = new ZCard
             {
                 Dock = DockStyle.Fill,
                 Title = "🔊 Acoustic PdM & Audio (ZeroAudio)",
@@ -431,7 +432,7 @@ namespace ZeroPlatform.Samples.Showcase
         #region 4. Reports & IoT Section (ZeroReports & ZeroIoT)
         private Control BuildReportsIotSection()
         {
-            var card = new ZeroCard
+            var card = new ZCard
             {
                 Dock = DockStyle.Fill,
                 Title = "🏷️ Traceability & IoT (ZeroReports & ZeroIoT)",
