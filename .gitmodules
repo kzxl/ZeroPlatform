@@ -1,0 +1,4 @@
+[submodule "ZeroUI"]
+	path = ZeroUI
+	url = https://github.com/kzxl/ZeroUI.git
+	branch = main

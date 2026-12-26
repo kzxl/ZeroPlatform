@@ -265,10 +265,12 @@ flowchart TB
 
 ## ⚡ Quick Start
 
-### 1. Clone the Sovereign Monorepo
+### 1. Clone the Repository (Including the `ZeroUI` Submodule)
 ```bash
-git clone https://github.com/kzxl/ZeroPlatform.git
+git clone --recursive https://github.com/kzxl/ZeroPlatform.git
 cd ZeroPlatform
+# For an existing clone:
+git submodule update --init --recursive
 ```
 
 ### 2. Build the Complete Solution
