@@ -8,7 +8,7 @@ are published by pushing a `tokenizer-v<VersionPrefix>` tag (override with `-p:T
 
 ## Unreleased
 
-- No changes yet.
+- Added `net10.0` target framework and enabled `IsTrimmable` / `IsAotCompatible` on `net8.0+`.
 
 ## 3.1.0 — 2026-12-14
 

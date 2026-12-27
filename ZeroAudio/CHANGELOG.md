@@ -8,7 +8,7 @@ are published by pushing a `audio-v<VersionPrefix>` tag (override with `-p:Audio
 
 ## Unreleased
 
-- No changes yet.
+- Added `net10.0` target framework.
 
 ## 3.1.0 — 2026-12-14
 

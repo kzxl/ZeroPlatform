@@ -10,6 +10,7 @@
     <Authors>Phong Võ</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/kzxl/ZeroUI</PackageProjectUrl>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

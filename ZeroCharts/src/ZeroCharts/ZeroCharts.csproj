@@ -8,7 +8,7 @@
     <AssemblyName>ZeroCharts</AssemblyName>
     <RootNamespace>ZeroCharts</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;WFO1000</NoWarn>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">

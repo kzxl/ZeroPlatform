@@ -9,6 +9,7 @@
     <PackageTags>visual-programming;node-editor;pipeline;dag;bezier;studio;canvas;zero-dependency</PackageTags>
     <Authors>Phong Võ</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

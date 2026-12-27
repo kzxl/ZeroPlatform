@@ -8,6 +8,8 @@ are published by pushing a `pipeline-v<VersionPrefix>` tag (override with `-p:Pi
 
 ## Unreleased
 
+- Added `net10.0` / `net10.0-windows` target frameworks.
+
 - Converted `ZeroPipeline.UI` references to `ZeroUI.Core` and `ZeroUI.WinForms` into Dual-Mode MSBuild (`UseLocalZeroPlatform` + `ZeroUiPackageVersion`).
 
 ## 3.1.0 — 2026-12-14
