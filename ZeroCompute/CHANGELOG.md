@@ -1,9 +1,15 @@
 # Changelog: ZeroCompute
 
-All notable changes to `ZeroCompute` will be documented in this file.
+All notable changes to `ZeroCompute` are documented in this file.
+
+`ZeroCompute` is versioned independently via `ComputeVersion` in `Directory.Build.props`; releases are published with the `compute-v<VersionPrefix>` tag.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+
+## Unreleased
+
+- No changes yet.
 
 ## [1.4.0] - 2026-10-06
 

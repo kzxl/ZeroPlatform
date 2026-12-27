@@ -1,6 +1,8 @@
 # Changelog
 
-All notable changes to `ZeroConcurrency` will be documented in this file.
+All notable changes to `ZeroConcurrency` are documented in this file.
+
+`ZeroConcurrency` is versioned independently via `ConcurrencyVersion` in `Directory.Build.props`; releases are published with the `concurrency-v<VersionPrefix>` tag.
 
 ## Unreleased
 
