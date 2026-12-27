@@ -17,8 +17,13 @@
     <ProjectReference Include="..\ZeroPipeline.Recipe\ZeroPipeline.Recipe.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(UseLocalZeroPlatform)' == 'true'">
     <ProjectReference Include="..\..\..\ZeroUI\src\ZeroUI.Core\ZeroUI.Core.csproj" />
     <ProjectReference Include="..\..\..\ZeroUI\src\WinForms\ZeroUI.WinForms\ZeroUI.WinForms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalZeroPlatform)' != 'true'">
+    <PackageReference Include="ZeroUI.Core" Version="$(ZeroUiPackageVersion)" />
+    <PackageReference Include="ZeroUI.WinForms" Version="$(ZeroUiPackageVersion)" />
   </ItemGroup>
 </Project>

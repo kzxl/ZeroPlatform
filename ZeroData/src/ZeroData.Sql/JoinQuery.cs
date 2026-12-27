@@ -36,7 +36,7 @@ namespace ZeroData.Sql
             Expression<Func<T2, object>> innerKeySelector,
             Expression<Func<T1, T2, TResult>> resultSelector,
             JoinType joinType,
-            ISqlDialect dialect = null)
+            ISqlDialect? dialect = null)
         {
             _connection = connection ?? throw new ArgumentNullException(nameof(connection));
             _transaction = transaction;

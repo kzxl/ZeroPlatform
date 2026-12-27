@@ -396,14 +396,14 @@ namespace ZeroVideo.Tests
 
             Assert.True(player.EnqueueFrame(f1));
             Assert.True(player.EnqueueFrame(f2));
-            Assert.False(player.EnqueueFrame(f3)); // Capacity reached: f1 dropped
+            Assert.True(player.EnqueueFrame(f3)); // Capacity reached: f1 dropped and f3 queued
 
             Assert.Equal(2, player.QueueCount);
             Assert.Equal(1, player.DroppedFramesCount);
             Assert.Same(f1, droppedFrame);
             Assert.True(f1.IsDisposed); // Dropped pooled frame is automatically disposed
 
-            // Queue should now contain f2 and f3
+            // Queue contains the newest frames, f2 then f3.
             player.StepNextFrame();
             Assert.Same(f2, player.CurrentFrame);
             player.StepNextFrame();

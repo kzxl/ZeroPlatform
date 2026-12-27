@@ -11,8 +11,8 @@ namespace ZeroData.Sql
     public readonly struct CommandDefinition
     {
         public string CommandText { get; }
-        public object Parameters { get; }
-        public IDbTransaction Transaction { get; }
+        public object? Parameters { get; }
+        public IDbTransaction? Transaction { get; }
         public int? CommandTimeout { get; }
         public CommandType? CommandType { get; }
         public CommandFlags Flags { get; }
@@ -20,8 +20,8 @@ namespace ZeroData.Sql
 
         public CommandDefinition(
             string commandText,
-            object parameters = null,
-            IDbTransaction transaction = null,
+            object? parameters = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CommandFlags flags = CommandFlags.Buffered,

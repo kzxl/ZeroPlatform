@@ -26,7 +26,7 @@ namespace ZeroData.Sql.Execution
         /// <summary>
         /// Binds parameters to the specified IDbCommand.
         /// </summary>
-        public static void Bind(IDbCommand command, object parameters, ValueConverterCollection converters = null)
+        public static void Bind(IDbCommand command, object? parameters, ValueConverterCollection? converters = null)
         {
             if (parameters == null)
                 return;
@@ -86,7 +86,7 @@ namespace ZeroData.Sql.Execution
             }
         }
 
-        private static void AddParameter(IDbCommand command, string name, object value, ValueConverterCollection converters)
+        private static void AddParameter(IDbCommand command, string name, object value, ValueConverterCollection? converters)
         {
             if (string.IsNullOrEmpty(name))
                 return;

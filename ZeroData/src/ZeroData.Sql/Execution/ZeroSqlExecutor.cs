@@ -22,11 +22,11 @@ namespace ZeroData.Sql
         internal static IDbCommand PrepareCommand(
             IDbConnection connection,
             string sql,
-            object parameters,
-            IDbTransaction transaction,
+            object? parameters,
+            IDbTransaction? transaction,
             int? commandTimeout,
             CommandType? commandType,
-            ValueConverterCollection converters)
+            ValueConverterCollection? converters)
         {
             var cmd = connection.CreateCommand();
             cmd.CommandText = sql;
@@ -58,11 +58,11 @@ namespace ZeroData.Sql
         public static IEnumerable<T> Query<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -96,11 +96,11 @@ namespace ZeroData.Sql
         public static IEnumerable<dynamic> Query(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.Query<dynamic>(sql, param, transaction, commandTimeout, commandType, converters);
         }
@@ -112,11 +112,11 @@ namespace ZeroData.Sql
             this IDbConnection connection,
             Type type,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (type == null) throw new ArgumentNullException(nameof(type));
@@ -151,11 +151,11 @@ namespace ZeroData.Sql
         public static T QueryFirstOrDefault<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -191,12 +191,12 @@ namespace ZeroData.Sql
         public static async Task<IEnumerable<T>> QueryAsync<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -256,12 +256,12 @@ namespace ZeroData.Sql
         public static async IAsyncEnumerable<T> QueryStreamAsync<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -318,12 +318,12 @@ namespace ZeroData.Sql
             this IDbConnection connection,
             string sql,
             int chunkSize = 5000,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (chunkSize <= 0) throw new ArgumentOutOfRangeException(nameof(chunkSize), "Chunk size must be greater than zero.");
 
@@ -350,12 +350,12 @@ namespace ZeroData.Sql
         public static Task<IEnumerable<dynamic>> QueryAsync(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.QueryAsync<dynamic>(sql, param, transaction, commandTimeout, commandType, cancellationToken, converters);
         }
@@ -367,12 +367,12 @@ namespace ZeroData.Sql
             this IDbConnection connection,
             Type type,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (type == null) throw new ArgumentNullException(nameof(type));
@@ -429,12 +429,12 @@ namespace ZeroData.Sql
         public static async Task<T> QueryFirstOrDefaultAsync<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -492,11 +492,11 @@ namespace ZeroData.Sql
         public static int Execute(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -540,12 +540,12 @@ namespace ZeroData.Sql
         public static async Task<int> ExecuteAsync(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -600,11 +600,11 @@ namespace ZeroData.Sql
         public static T ExecuteScalar<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -640,12 +640,12 @@ namespace ZeroData.Sql
         public static async Task<T> ExecuteScalarAsync<T>(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             CancellationToken cancellationToken = default,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (string.IsNullOrEmpty(sql)) throw new ArgumentNullException(nameof(sql));
@@ -693,7 +693,7 @@ namespace ZeroData.Sql
         public static IEnumerable<T> Query<T>(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.Query<T>(
                 command.CommandText,
@@ -707,7 +707,7 @@ namespace ZeroData.Sql
         public static Task<IEnumerable<T>> QueryAsync<T>(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.QueryAsync<T>(
                 command.CommandText,
@@ -723,7 +723,7 @@ namespace ZeroData.Sql
             this IDbConnection connection,
             Type type,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.Query(
                 type,
@@ -739,7 +739,7 @@ namespace ZeroData.Sql
             this IDbConnection connection,
             Type type,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.QueryAsync(
                 type,
@@ -755,7 +755,7 @@ namespace ZeroData.Sql
         public static T QueryFirstOrDefault<T>(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.QueryFirstOrDefault<T>(
                 command.CommandText,
@@ -769,7 +769,7 @@ namespace ZeroData.Sql
         public static Task<T> QueryFirstOrDefaultAsync<T>(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.QueryFirstOrDefaultAsync<T>(
                 command.CommandText,
@@ -784,7 +784,7 @@ namespace ZeroData.Sql
         public static int Execute(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.Execute(
                 command.CommandText,
@@ -798,7 +798,7 @@ namespace ZeroData.Sql
         public static Task<int> ExecuteAsync(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.ExecuteAsync(
                 command.CommandText,
@@ -813,7 +813,7 @@ namespace ZeroData.Sql
         public static T ExecuteScalar<T>(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.ExecuteScalar<T>(
                 command.CommandText,
@@ -827,7 +827,7 @@ namespace ZeroData.Sql
         public static Task<T> ExecuteScalarAsync<T>(
             this IDbConnection connection,
             CommandDefinition command,
-            ValueConverterCollection converters = null)
+            ValueConverterCollection? converters = null)
         {
             return connection.ExecuteScalarAsync<T>(
                 command.CommandText,
@@ -849,8 +849,8 @@ namespace ZeroData.Sql
         public static DataFrame QueryDataFrame(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             int maxRows = -1)
@@ -881,8 +881,8 @@ namespace ZeroData.Sql
         public static async Task<DataFrame> QueryDataFrameAsync(
             this IDbConnection connection,
             string sql,
-            object param = null,
-            IDbTransaction transaction = null,
+            object? param = null,
+            IDbTransaction? transaction = null,
             int? commandTimeout = null,
             CommandType? commandType = null,
             int maxRows = -1,

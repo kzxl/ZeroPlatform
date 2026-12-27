@@ -107,7 +107,7 @@ namespace ZeroData.Sql.Providers
         /// Creates a database connection for the given connection string and optional provider name.
         /// If providerName is null, the provider is automatically detected from connection string heuristics.
         /// </summary>
-        public static IDbConnection CreateConnection(string connectionString, string providerName = null)
+        public static IDbConnection CreateConnection(string connectionString, string? providerName = null)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
                 throw new ArgumentNullException(nameof(connectionString));

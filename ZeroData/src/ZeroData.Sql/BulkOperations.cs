@@ -26,7 +26,7 @@ namespace ZeroData.Sql
         /// Inserts multiple entities using SqlBulkCopy (on SQL Server) or chunked multi-row INSERT with compiled getters.
         /// </summary>
         public static int BulkInsert<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -81,7 +81,7 @@ namespace ZeroData.Sql
         /// Asynchronously inserts multiple entities using SqlBulkCopy (on SQL Server) or chunked multi-row INSERT with compiled getters.
         /// </summary>
         public static async Task<int> BulkInsertAsync<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null, CancellationToken cancellationToken = default) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null, CancellationToken cancellationToken = default) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -139,7 +139,7 @@ namespace ZeroData.Sql
         /// Uses SqlBulkCopy for SQL Server when available, or batched multi-row INSERTs.
         /// </summary>
         public static int BulkInsert(IDbConnection connection, DataFrame dataFrame, string tableName,
-            IDbTransaction transaction = null, ISqlDialect dialect = null)
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (dataFrame == null) throw new ArgumentNullException(nameof(dataFrame));
@@ -192,7 +192,7 @@ namespace ZeroData.Sql
         /// Asynchronously inserts data from a columnar DataFrame directly into the database without creating POCO entities.
         /// </summary>
         public static async Task<int> BulkInsertAsync(IDbConnection connection, DataFrame dataFrame, string tableName,
-            IDbTransaction transaction = null, ISqlDialect dialect = null, CancellationToken cancellationToken = default)
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null, CancellationToken cancellationToken = default)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (dataFrame == null) throw new ArgumentNullException(nameof(dataFrame));
@@ -247,7 +247,7 @@ namespace ZeroData.Sql
         /// Supports composite primary keys.
         /// </summary>
         public static int BulkUpdate<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -281,7 +281,7 @@ namespace ZeroData.Sql
         /// Asynchronously updates multiple entities by primary key(s) in a single parameterized command list.
         /// </summary>
         public static async Task<int> BulkUpdateAsync<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null, CancellationToken cancellationToken = default) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null, CancellationToken cancellationToken = default) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -317,7 +317,7 @@ namespace ZeroData.Sql
         /// Single-column PKs use a chunked IN clause; composite PKs use per-row predicates.
         /// </summary>
         public static int BulkDelete<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -392,7 +392,7 @@ namespace ZeroData.Sql
         /// Single-column PKs use a chunked IN clause; composite PKs use per-row predicates.
         /// </summary>
         public static async Task<int> BulkDeleteAsync<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null, CancellationToken cancellationToken = default) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null, CancellationToken cancellationToken = default) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -471,7 +471,7 @@ namespace ZeroData.Sql
         /// Uses dialect-native UPSERT (ON CONFLICT DO UPDATE on SQLite/PostgreSQL, ON DUPLICATE KEY UPDATE on MySQL, MERGE on SQL Server).
         /// </summary>
         public static int BulkMerge<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));
@@ -522,7 +522,7 @@ namespace ZeroData.Sql
         /// Asynchronously upserts (merges) multiple entities: inserts new records or updates existing records matched by primary key.
         /// </summary>
         public static async Task<int> BulkMergeAsync<T>(IDbConnection connection, IEnumerable<T> entities,
-            IDbTransaction transaction = null, ISqlDialect dialect = null, CancellationToken cancellationToken = default) where T : class
+            IDbTransaction? transaction = null, ISqlDialect? dialect = null, CancellationToken cancellationToken = default) where T : class
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
             if (entities == null) throw new ArgumentNullException(nameof(entities));

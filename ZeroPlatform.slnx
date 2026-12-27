@@ -14,6 +14,10 @@
     <Project Path="ZeroSecurity/src/ZeroSecurity/ZeroSecurity.csproj" />
     <Project Path="ZeroSecurity/tests/ZeroSecurity.Tests/ZeroSecurity.Tests.csproj" />
   </Folder>
+  <Folder Name="/00_L0_CoreFoundation/ZeroText/">
+    <Project Path="ZeroText/src/ZeroText/ZeroText.csproj" />
+    <Project Path="ZeroText/tests/ZeroText.Tests/ZeroText.Tests.csproj" />
+  </Folder>
 
   <!-- ================================================================= -->
   <!-- LAYER 1: COMPUTE & SYSTEM (HARDWARE & NUMERICAL ENGINE)           -->
@@ -34,9 +38,9 @@
     <Project Path="ZeroCompute/src/ZeroCompute.Core/ZeroCompute.Core.csproj" />
     <Project Path="ZeroCompute/tests/ZeroCompute.Tests/ZeroCompute.Tests.csproj" />
   </Folder>
-  <Folder Name="/01_L1_ComputeAndSystem/ZeroText/">
-    <Project Path="ZeroText/src/ZeroText/ZeroText.csproj" />
-    <Project Path="ZeroText/tests/ZeroText.Tests/ZeroText.Tests.csproj" />
+  <Folder Name="/01_L1_ComputeAndSystem/ZeroAsset/">
+    <Project Path="ZeroAsset/src/ZeroAsset/ZeroAsset.csproj" />
+    <Project Path="ZeroAsset/tests/ZeroAsset.Tests/ZeroAsset.Tests.csproj" />
   </Folder>
 
   <!-- ================================================================= -->
@@ -67,7 +71,10 @@
   </Folder>
   <Folder Name="/02_L2_TransportAndStorage/ZeroData/">
     <Project Path="ZeroData/src/ZeroData.Core/ZeroData.Core.csproj" />
+    <Project Path="ZeroData/src/ZeroData.Sql/ZeroData.Sql.csproj" />
+    <Project Path="ZeroData/src/ZeroData.Sql.CodeGen/ZeroData.Sql.CodeGen.csproj" />
     <Project Path="ZeroData/tests/ZeroData.Tests/ZeroData.Tests.csproj" />
+    <Project Path="ZeroData/tests/ZeroData.Sql.Tests/ZeroData.Sql.Tests.csproj" />
   </Folder>
   <Folder Name="/02_L2_TransportAndStorage/ZeroVector/">
     <Project Path="ZeroVector/src/ZeroVector.Core/ZeroVector.Core.csproj" />
