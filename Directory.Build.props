@@ -5,17 +5,21 @@
     <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">3.1.0.0</AssemblyVersion>
     <FileVersion Condition="'$(FileVersion)' == ''">$(VersionPrefix).0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
-    <Authors>Phong Võ, ZeroPlatform Contributors</Authors>
-    <Company>ZeroUniverse</Company>
-    <Copyright>Copyright © 2026 Phong Võ</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/kzxl/ZeroPlatform</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/kzxl/ZeroPlatform.git</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageIcon>icon.png</PackageIcon>
-    <LangVersion>latest</LangVersion>
+    <Authors Condition="'$(Authors)' == ''">Phong Võ, ZeroPlatform Contributors</Authors>
+    <Company Condition="'$(Company)' == ''">ZeroUniverse</Company>
+    <Copyright Condition="'$(Copyright)' == ''">Copyright © 2026 Phong Võ</Copyright>
+    <PackageLicenseExpression Condition="'$(PackageLicenseExpression)' == ''">MIT</PackageLicenseExpression>
+    <PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">https://github.com/kzxl/ZeroPlatform</PackageProjectUrl>
+    <RepositoryUrl Condition="'$(RepositoryUrl)' == ''">https://github.com/kzxl/ZeroPlatform.git</RepositoryUrl>
+    <RepositoryType Condition="'$(RepositoryType)' == ''">git</RepositoryType>
+    <PackageIcon Condition="'$(PackageIcon)' == ''">icon.png</PackageIcon>
+    <LangVersion Condition="'$(LangVersion)' == ''">latest</LangVersion>
     <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
-    <Deterministic>true</Deterministic>
+    <Deterministic Condition="'$(Deterministic)' == ''">true</Deterministic>
+    <IncludeSymbols Condition="'$(IncludeSymbols)' == ''">true</IncludeSymbols>
+    <SymbolPackageFormat Condition="'$(SymbolPackageFormat)' == ''">snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl Condition="'$(PublishRepositoryUrl)' == ''">true</PublishRepositoryUrl>
+    <EmbedUntrackedSources Condition="'$(EmbedUntrackedSources)' == ''">true</EmbedUntrackedSources>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' != 'false'">

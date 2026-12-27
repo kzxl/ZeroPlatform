@@ -1,0 +1,933 @@
+{
+  "schemaVersion": 1,
+  "defaultAssemblyVersion": "3.1.0.0",
+  "subsystems": [
+    {
+      "name": "Zero3D",
+      "scope": "zero3d",
+      "tier": "4",
+      "path": "Zero3D",
+      "releaseMode": "in-tree",
+      "versionProperty": "Zero3DVersion",
+      "slnx": "Zero3D/Zero3D.slnx",
+      "packableProjects": [
+        "Zero3D/src/Zero3D/Zero3D.csproj"
+      ],
+      "packageIds": [
+        "Zero3D"
+      ],
+      "testProjects": [
+        "Zero3D/tests/Zero3D.Tests/Zero3D.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroAgent",
+      "scope": "agent",
+      "tier": "5",
+      "path": "ZeroAgent",
+      "releaseMode": "in-tree",
+      "versionProperty": "AgentVersion",
+      "slnx": "ZeroAgent/ZeroAgent.slnx",
+      "packableProjects": [
+        "ZeroAgent/src/ZeroAgent.Core/ZeroAgent.Core.csproj",
+        "ZeroAgent/src/ZeroAgent.Dialog/ZeroAgent.Dialog.csproj",
+        "ZeroAgent/src/ZeroAgent.Tools/ZeroAgent.Tools.csproj"
+      ],
+      "packageIds": [
+        "ZeroAgent.Core",
+        "ZeroAgent.Dialog",
+        "ZeroAgent.Tools"
+      ],
+      "testProjects": [
+        "ZeroAgent/tests/ZeroAgent.Tests/ZeroAgent.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "data",
+        "llm",
+        "neural",
+        "primitives",
+        "prompt",
+        "tensor",
+        "tokenizer",
+        "vector"
+      ]
+    },
+    {
+      "name": "ZeroAsset",
+      "scope": "asset",
+      "tier": "1",
+      "path": "ZeroAsset",
+      "releaseMode": "in-tree",
+      "versionProperty": "AssetVersion",
+      "slnx": "ZeroAsset/ZeroAsset.slnx",
+      "packableProjects": [
+        "ZeroAsset/src/ZeroAsset/ZeroAsset.csproj"
+      ],
+      "packageIds": [
+        "ZeroAsset"
+      ],
+      "testProjects": [
+        "ZeroAsset/tests/ZeroAsset.Tests/ZeroAsset.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroAudio",
+      "scope": "audio",
+      "tier": "3",
+      "path": "ZeroAudio",
+      "releaseMode": "in-tree",
+      "versionProperty": "AudioVersion",
+      "slnx": "ZeroAudio/ZeroAudio.slnx",
+      "packableProjects": [
+        "ZeroAudio/src/ZeroAudio.Core/ZeroAudio.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroAudio.Core"
+      ],
+      "testProjects": [
+        "ZeroAudio/tests/ZeroAudio.Tests/ZeroAudio.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroAudioVisual",
+      "scope": "audiovisual",
+      "tier": "3",
+      "path": "ZeroAudioVisual",
+      "releaseMode": "in-tree",
+      "versionProperty": "AudioVisualVersion",
+      "slnx": "ZeroAudioVisual/ZeroAudioVisual.slnx",
+      "packableProjects": [
+        "ZeroAudioVisual/src/ZeroAudioVisual/ZeroAudioVisual.csproj"
+      ],
+      "packageIds": [
+        "ZeroAudioVisual"
+      ],
+      "testProjects": [
+        "ZeroAudioVisual/tests/ZeroAudioVisual.Tests/ZeroAudioVisual.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "audio"
+      ]
+    },
+    {
+      "name": "ZeroBus",
+      "scope": "bus",
+      "tier": "2",
+      "path": "ZeroBus",
+      "releaseMode": "in-tree",
+      "versionProperty": "BusVersion",
+      "slnx": "ZeroBus/ZeroBus.slnx",
+      "packableProjects": [
+        "ZeroBus/src/ZeroBus.Core/ZeroBus.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroBus.Core"
+      ],
+      "testProjects": [
+        "ZeroBus/tests/ZeroBus.Tests/ZeroBus.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroCharts",
+      "scope": "charts",
+      "tier": "4",
+      "path": "ZeroCharts",
+      "releaseMode": "in-tree",
+      "versionProperty": "ChartsVersion",
+      "slnx": "ZeroCharts/ZeroCharts.slnx",
+      "packableProjects": [
+        "ZeroCharts/src/ZeroCharts/ZeroCharts.csproj"
+      ],
+      "packageIds": [
+        "ZeroCharts"
+      ],
+      "testProjects": [
+        "ZeroCharts/tests/ZeroCharts.Tests/ZeroCharts.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroComm",
+      "scope": "comm",
+      "tier": "2",
+      "path": "ZeroComm",
+      "releaseMode": "in-tree",
+      "versionProperty": "CommVersion",
+      "slnx": "ZeroComm/ZeroComm.slnx",
+      "packableProjects": [
+        "ZeroComm/src/ZeroComm.Core/ZeroComm.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroComm.Core"
+      ],
+      "testProjects": [
+        "ZeroComm/tests/ZeroComm.Tests/ZeroComm.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroCompression",
+      "scope": "compression",
+      "tier": "1",
+      "path": "ZeroCompression",
+      "releaseMode": "in-tree",
+      "versionProperty": "CompressionVersion",
+      "slnx": "ZeroCompression/ZeroCompression.slnx",
+      "packableProjects": [
+        "ZeroCompression/src/ZeroCompression.Core/ZeroCompression.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroCompression.Core"
+      ],
+      "testProjects": [
+        "ZeroCompression/tests/ZeroCompression.Tests/ZeroCompression.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives",
+        "security"
+      ]
+    },
+    {
+      "name": "ZeroCompute",
+      "scope": "compute",
+      "tier": "1",
+      "path": "ZeroCompute",
+      "releaseMode": "in-tree",
+      "versionProperty": "ComputeVersion",
+      "slnx": "ZeroCompute/ZeroCompute.slnx",
+      "packableProjects": [
+        "ZeroCompute/src/ZeroCompute.Core/ZeroCompute.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroCompute.Core"
+      ],
+      "testProjects": [
+        "ZeroCompute/tests/ZeroCompute.Tests/ZeroCompute.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives",
+        "tensor"
+      ]
+    },
+    {
+      "name": "ZeroConcurrency",
+      "scope": "concurrency",
+      "tier": "0B",
+      "path": "ZeroConcurrency",
+      "releaseMode": "in-tree",
+      "versionProperty": "ConcurrencyVersion",
+      "slnx": "ZeroConcurrency/ZeroConcurrency.slnx",
+      "packableProjects": [
+        "ZeroConcurrency/src/ZeroConcurrency/ZeroConcurrency.csproj"
+      ],
+      "packageIds": [
+        "ZeroConcurrency"
+      ],
+      "testProjects": [
+        "ZeroConcurrency/tests/ZeroConcurrency.Tests/ZeroConcurrency.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroData",
+      "scope": "data",
+      "tier": "2",
+      "path": "ZeroData",
+      "releaseMode": "in-tree",
+      "versionProperty": "DataVersion",
+      "slnx": "ZeroData/ZeroData.slnx",
+      "packableProjects": [
+        "ZeroData/src/ZeroData.Core/ZeroData.Core.csproj",
+        "ZeroData/src/ZeroData.Sql.CodeGen/ZeroData.Sql.CodeGen.csproj",
+        "ZeroData/src/ZeroData.Sql/ZeroData.Sql.csproj"
+      ],
+      "packageIds": [
+        "ZeroData.Core",
+        "ZeroData.Sql",
+        "ZeroData.Sql.CodeGen"
+      ],
+      "testProjects": [
+        "ZeroData/tests/ZeroData.Sql.Tests/ZeroData.Sql.Tests.csproj",
+        "ZeroData/tests/ZeroData.Tests/ZeroData.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroDocuments",
+      "scope": "documents",
+      "tier": "5",
+      "path": "ZeroDocuments",
+      "releaseMode": "in-tree",
+      "versionProperty": "DocumentsVersion",
+      "slnx": "ZeroDocuments/ZeroDocuments.slnx",
+      "packableProjects": [
+        "ZeroDocuments/src/ZeroDocuments.Core/ZeroDocuments.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroDocuments.Core"
+      ],
+      "testProjects": [
+        "ZeroDocuments/tests/ZeroDocuments.Tests/ZeroDocuments.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroGeometry",
+      "scope": "geometry",
+      "tier": "3",
+      "path": "ZeroGeometry",
+      "releaseMode": "in-tree",
+      "versionProperty": "GeometryVersion",
+      "slnx": "ZeroGeometry/ZeroGeometry.slnx",
+      "packableProjects": [
+        "ZeroGeometry/src/ZeroGeometry.Core/ZeroGeometry.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroGeometry.Core"
+      ],
+      "testProjects": [
+        "ZeroGeometry/tests/ZeroGeometry.Tests/ZeroGeometry.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "tensor"
+      ]
+    },
+    {
+      "name": "ZeroGraphics",
+      "scope": "graphics",
+      "tier": "4",
+      "path": "ZeroGraphics",
+      "releaseMode": "in-tree",
+      "versionProperty": "GraphicsVersion",
+      "slnx": "ZeroGraphics/ZeroGraphics.slnx",
+      "packableProjects": [
+        "ZeroGraphics/src/ZeroGraphics.Core/ZeroGraphics.Core.csproj",
+        "ZeroGraphics/src/ZeroGraphics.Direct2D/ZeroGraphics.Direct2D.csproj",
+        "ZeroGraphics/src/ZeroGraphics.DirectX/ZeroGraphics.DirectX.csproj",
+        "ZeroGraphics/src/ZeroGraphics.Imaging/ZeroGraphics.Imaging.csproj",
+        "ZeroGraphics/src/ZeroGraphics.Rhi/ZeroGraphics.Rhi.csproj",
+        "ZeroGraphics/src/ZeroGraphics.Vector/ZeroGraphics.Vector.csproj",
+        "ZeroGraphics/src/ZeroGraphics.Vision/ZeroGraphics.Vision.csproj",
+        "ZeroGraphics/src/ZeroGraphics.Waveform/ZeroGraphics.Waveform.csproj"
+      ],
+      "packageIds": [
+        "ZeroGraphics.Core",
+        "ZeroGraphics.Direct2D",
+        "ZeroGraphics.DirectX",
+        "ZeroGraphics.Imaging",
+        "ZeroGraphics.Rhi",
+        "ZeroGraphics.Vector",
+        "ZeroGraphics.Vision",
+        "ZeroGraphics.Waveform"
+      ],
+      "testProjects": [
+        "ZeroGraphics/tests/ZeroGraphics.Tests/ZeroGraphics.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "vector"
+      ]
+    },
+    {
+      "name": "ZeroInference",
+      "scope": "inference",
+      "tier": "3",
+      "path": "ZeroInference",
+      "releaseMode": "in-tree",
+      "versionProperty": "InferenceVersion",
+      "slnx": "ZeroInference/ZeroInference.slnx",
+      "packableProjects": [
+        "ZeroInference/src/ZeroInference.Core/ZeroInference.Core.csproj",
+        "ZeroInference/src/ZeroInference.Providers.OnnxRuntime/ZeroInference.Providers.OnnxRuntime.csproj"
+      ],
+      "packageIds": [
+        "ZeroInference.Core",
+        "ZeroInference.Providers.OnnxRuntime"
+      ],
+      "testProjects": [
+        "ZeroInference/tests/ZeroInference.Providers.OnnxRuntime.Tests/ZeroInference.Providers.OnnxRuntime.Tests.csproj",
+        "ZeroInference/tests/ZeroInference.Tests/ZeroInference.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "compute",
+        "tensor"
+      ]
+    },
+    {
+      "name": "ZeroIoT",
+      "scope": "iot",
+      "tier": "2",
+      "path": "ZeroIoT",
+      "releaseMode": "in-tree",
+      "versionProperty": "IoTVersion",
+      "slnx": "ZeroIoT/ZeroIoT.slnx",
+      "packableProjects": [
+        "ZeroIoT/src/ZeroIoT/ZeroIoT.csproj"
+      ],
+      "packageIds": [
+        "ZeroIoT"
+      ],
+      "testProjects": [
+        "ZeroIoT/tests/ZeroIoT.Tests/ZeroIoT.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "data",
+        "storage"
+      ]
+    },
+    {
+      "name": "ZeroLlm",
+      "scope": "llm",
+      "tier": "3",
+      "path": "ZeroLlm",
+      "releaseMode": "in-tree",
+      "versionProperty": "LlmVersion",
+      "slnx": "ZeroLlm/ZeroLlm.slnx",
+      "packableProjects": [
+        "ZeroLlm/src/ZeroLlm.Core/ZeroLlm.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroLlm.Core"
+      ],
+      "testProjects": [
+        "ZeroLlm/tests/ZeroLlm.Tests/ZeroLlm.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "tokenizer"
+      ]
+    },
+    {
+      "name": "ZeroMotion",
+      "scope": "motion",
+      "tier": "3",
+      "path": "ZeroMotion",
+      "releaseMode": "in-tree",
+      "versionProperty": "MotionVersion",
+      "slnx": "ZeroMotion/ZeroMotion.slnx",
+      "packableProjects": [
+        "ZeroMotion/src/ZeroMotion.Core/ZeroMotion.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroMotion.Core"
+      ],
+      "testProjects": [
+        "ZeroMotion/tests/ZeroMotion.Tests/ZeroMotion.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroNetwork",
+      "scope": "network",
+      "tier": "2",
+      "path": "ZeroNetwork",
+      "releaseMode": "in-tree",
+      "versionProperty": "NetworkVersion",
+      "slnx": "ZeroNetwork/ZeroNetwork.slnx",
+      "packableProjects": [
+        "ZeroNetwork/src/ZeroNetwork.Core/ZeroNetwork.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroNetwork.Core"
+      ],
+      "testProjects": [
+        "ZeroNetwork/tests/ZeroNetwork.Tests/ZeroNetwork.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "concurrency",
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroNeural",
+      "scope": "neural",
+      "tier": "3",
+      "path": "ZeroNeural",
+      "releaseMode": "in-tree",
+      "versionProperty": "NeuralVersion",
+      "slnx": "ZeroNeural/ZeroNeural.slnx",
+      "packableProjects": [
+        "ZeroNeural/src/ZeroNeural.Core/ZeroNeural.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroNeural.Core"
+      ],
+      "testProjects": [
+        "ZeroNeural/tests/ZeroNeural.Tests/ZeroNeural.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "tensor"
+      ]
+    },
+    {
+      "name": "ZeroOcr",
+      "scope": "ocr",
+      "tier": "3",
+      "path": "ZeroOcr",
+      "releaseMode": "in-tree",
+      "versionProperty": "OcrVersion",
+      "slnx": "ZeroOcr/ZeroOcr.slnx",
+      "packableProjects": [
+        "ZeroOcr/src/ZeroOcr.Core/ZeroOcr.Core.csproj",
+        "ZeroOcr/src/ZeroOcr.Inference/ZeroOcr.Inference.csproj",
+        "ZeroOcr/src/ZeroOcr.Windows/ZeroOcr.Windows.csproj"
+      ],
+      "packageIds": [
+        "ZeroOcr.Core",
+        "ZeroOcr.Inference",
+        "ZeroOcr.Windows"
+      ],
+      "testProjects": [
+        "ZeroOcr/tests/ZeroOcr.Tests/ZeroOcr.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "inference"
+      ]
+    },
+    {
+      "name": "ZeroPipeline",
+      "scope": "pipeline",
+      "tier": "5",
+      "path": "ZeroPipeline",
+      "releaseMode": "in-tree",
+      "versionProperty": "PipelineVersion",
+      "slnx": "ZeroPipeline/ZeroPipeline.slnx",
+      "packableProjects": [
+        "ZeroPipeline/src/ZeroPipeline.Core/ZeroPipeline.Core.csproj",
+        "ZeroPipeline/src/ZeroPipeline.Nodes/ZeroPipeline.Nodes.csproj",
+        "ZeroPipeline/src/ZeroPipeline.Recipe/ZeroPipeline.Recipe.csproj",
+        "ZeroPipeline/src/ZeroPipeline.UI/ZeroPipeline.UI.csproj"
+      ],
+      "packageIds": [
+        "ZeroPipeline.Core",
+        "ZeroPipeline.Nodes",
+        "ZeroPipeline.Recipe",
+        "ZeroPipeline.UI"
+      ],
+      "testProjects": [
+        "ZeroPipeline/tests/ZeroPipeline.Tests/ZeroPipeline.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "comm",
+        "geometry",
+        "graphics",
+        "inference",
+        "ocr",
+        "storage",
+        "tensor",
+        "ui"
+      ]
+    },
+    {
+      "name": "ZeroPrimitives",
+      "scope": "primitives",
+      "tier": "0A",
+      "path": "ZeroPrimitives",
+      "releaseMode": "submodule",
+      "versionProperty": "PrimitivesVersion",
+      "slnx": "ZeroPrimitives/ZeroPrimitives.slnx",
+      "packableProjects": [
+        "ZeroPrimitives/src/ZeroPrimitives.Core/ZeroPrimitives.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroPrimitives.Core"
+      ],
+      "testProjects": [
+        "ZeroPrimitives/tests/ZeroPrimitives.Tests/ZeroPrimitives.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroPrompt",
+      "scope": "prompt",
+      "tier": "5",
+      "path": "ZeroPrompt",
+      "releaseMode": "in-tree",
+      "versionProperty": "PromptVersion",
+      "slnx": "ZeroPrompt/ZeroPrompt.slnx",
+      "packableProjects": [
+        "ZeroPrompt/src/ZeroPrompt.Core/ZeroPrompt.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroPrompt.Core"
+      ],
+      "testProjects": [
+        "ZeroPrompt/tests/ZeroPrompt.Tests/ZeroPrompt.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "tokenizer",
+        "vector"
+      ]
+    },
+    {
+      "name": "ZeroReports",
+      "scope": "reports",
+      "tier": "5",
+      "path": "ZeroReports",
+      "releaseMode": "in-tree",
+      "versionProperty": "ReportsVersion",
+      "slnx": "ZeroReports/ZeroReports.slnx",
+      "packableProjects": [
+        "ZeroReports/src/ZeroReports/ZeroReports.csproj"
+      ],
+      "packageIds": [
+        "ZeroReports"
+      ],
+      "testProjects": [
+        "ZeroReports/tests/ZeroReports.Tests/ZeroReports.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "data",
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroRfid",
+      "scope": "rfid",
+      "tier": "2",
+      "path": "ZeroRfid",
+      "releaseMode": "in-tree",
+      "versionProperty": "RfidVersion",
+      "slnx": "ZeroRfid/ZeroRfid.slnx",
+      "packableProjects": [
+        "ZeroRfid/src/ZeroRfid.Adapters.Abstractions/ZeroRfid.Adapters.Abstractions.csproj",
+        "ZeroRfid/src/ZeroRfid.Core/ZeroRfid.Core.csproj",
+        "ZeroRfid/src/ZeroRfid.Pipeline/ZeroRfid.Pipeline.csproj",
+        "ZeroRfid/src/ZeroRfid.Simulator/ZeroRfid.Simulator.csproj"
+      ],
+      "packageIds": [
+        "ZeroRfid.Adapters.Abstractions",
+        "ZeroRfid.Core",
+        "ZeroRfid.Pipeline",
+        "ZeroRfid.Simulator"
+      ],
+      "testProjects": [
+        "ZeroRfid/tests/ZeroRfid.Tests/ZeroRfid.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroScan3D",
+      "scope": "scan3d",
+      "tier": "3",
+      "path": "ZeroScan3D",
+      "releaseMode": "in-tree",
+      "versionProperty": "Scan3DVersion",
+      "slnx": "ZeroScan3D/ZeroScan3D.slnx",
+      "packableProjects": [
+        "ZeroScan3D/src/ZeroScan3D.Core/ZeroScan3D.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroScan3D.Core"
+      ],
+      "testProjects": [
+        "ZeroScan3D/tests/ZeroScan3D.Tests/ZeroScan3D.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "geometry"
+      ]
+    },
+    {
+      "name": "ZeroSecurity",
+      "scope": "security",
+      "tier": "0B",
+      "path": "ZeroSecurity",
+      "releaseMode": "in-tree",
+      "versionProperty": "SecurityVersion",
+      "slnx": "ZeroSecurity/ZeroSecurity.slnx",
+      "packableProjects": [
+        "ZeroSecurity/src/ZeroSecurity/ZeroSecurity.csproj"
+      ],
+      "packageIds": [
+        "ZeroSecurity"
+      ],
+      "testProjects": [
+        "ZeroSecurity/tests/ZeroSecurity.Tests/ZeroSecurity.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroSignal",
+      "scope": "signal",
+      "tier": "3",
+      "path": "ZeroSignal",
+      "releaseMode": "in-tree",
+      "versionProperty": "SignalVersion",
+      "slnx": "ZeroSignal/ZeroSignal.slnx",
+      "packableProjects": [
+        "ZeroSignal/src/ZeroSignal.Core/ZeroSignal.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroSignal.Core"
+      ],
+      "testProjects": [
+        "ZeroSignal/tests/ZeroSignal.Tests/ZeroSignal.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "audio"
+      ]
+    },
+    {
+      "name": "ZeroStorage",
+      "scope": "storage",
+      "tier": "2",
+      "path": "ZeroStorage",
+      "releaseMode": "in-tree",
+      "versionProperty": "StorageVersion",
+      "slnx": "ZeroStorage/ZeroStorage.slnx",
+      "packableProjects": [
+        "ZeroStorage/src/ZeroStorage.Core/ZeroStorage.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroStorage.Core"
+      ],
+      "testProjects": [
+        "ZeroStorage/tests/ZeroStorage.Tests/ZeroStorage.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "concurrency",
+        "data",
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroSystem",
+      "scope": "system",
+      "tier": "1",
+      "path": "ZeroSystem",
+      "releaseMode": "in-tree",
+      "versionProperty": "SystemVersion",
+      "slnx": "ZeroSystem/ZeroSystem.slnx",
+      "packableProjects": [
+        "ZeroSystem/src/ZeroSystem.Core/ZeroSystem.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroSystem.Core"
+      ],
+      "testProjects": [
+        "ZeroSystem/tests/ZeroSystem.Tests/ZeroSystem.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "concurrency",
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroTensor",
+      "scope": "tensor",
+      "tier": "1",
+      "path": "ZeroTensor",
+      "releaseMode": "in-tree",
+      "versionProperty": "TensorVersion",
+      "slnx": "ZeroTensor/ZeroTensor.slnx",
+      "packableProjects": [
+        "ZeroTensor/src/ZeroTensor.Core/ZeroTensor.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroTensor.Core"
+      ],
+      "testProjects": [
+        "ZeroTensor/tests/ZeroTensor.Tests/ZeroTensor.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroText",
+      "scope": "text",
+      "tier": "0B",
+      "path": "ZeroText",
+      "releaseMode": "in-tree",
+      "versionProperty": "TextVersion",
+      "slnx": "ZeroText/ZeroText.slnx",
+      "packableProjects": [
+        "ZeroText/src/ZeroText/ZeroText.csproj"
+      ],
+      "packageIds": [
+        "ZeroText"
+      ],
+      "testProjects": [
+        "ZeroText/tests/ZeroText.Tests/ZeroText.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroTokenizer",
+      "scope": "tokenizer",
+      "tier": "3",
+      "path": "ZeroTokenizer",
+      "releaseMode": "in-tree",
+      "versionProperty": "TokenizerVersion",
+      "slnx": "ZeroTokenizer/ZeroTokenizer.slnx",
+      "packableProjects": [
+        "ZeroTokenizer/src/ZeroTokenizer.Core/ZeroTokenizer.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroTokenizer.Core"
+      ],
+      "testProjects": [
+        "ZeroTokenizer/tests/ZeroTokenizer.Tests/ZeroTokenizer.Tests.csproj"
+      ],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroTwin3D",
+      "scope": "twin3d",
+      "tier": "4",
+      "path": "ZeroTwin3D",
+      "releaseMode": "in-tree",
+      "versionProperty": "Twin3DVersion",
+      "slnx": "ZeroTwin3D/ZeroTwin3D.slnx",
+      "packableProjects": [
+        "ZeroTwin3D/src/ZeroTwin3D/ZeroTwin3D.csproj"
+      ],
+      "packageIds": [
+        "ZeroTwin3D"
+      ],
+      "testProjects": [
+        "ZeroTwin3D/tests/ZeroTwin3D.Tests/ZeroTwin3D.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "zero3d"
+      ]
+    },
+    {
+      "name": "ZeroUI",
+      "scope": "ui",
+      "tier": "5",
+      "path": "ZeroUI",
+      "releaseMode": "submodule",
+      "versionProperty": "UiVersion",
+      "slnx": "ZeroUI/ZeroUI.slnx",
+      "packableProjects": [
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Charts/ZeroUI.WinForms.Charts.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Common/ZeroUI.WinForms.Common.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Data/ZeroUI.WinForms.Data.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Design/ZeroUI.WinForms.Design.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Documents/ZeroUI.WinForms.Documents.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Editors/ZeroUI.WinForms.Editors.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Industrial/ZeroUI.WinForms.Industrial.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms.Media/ZeroUI.WinForms.Media.csproj",
+        "ZeroUI/src/WinForms/ZeroUI.WinForms/ZeroUI.WinForms.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Charts/ZeroUI.Wpf.Charts.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Common/ZeroUI.Wpf.Common.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Data/ZeroUI.Wpf.Data.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Design/ZeroUI.Wpf.Design.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Documents/ZeroUI.Wpf.Documents.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Editors/ZeroUI.Wpf.Editors.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Industrial/ZeroUI.Wpf.Industrial.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf.Media/ZeroUI.Wpf.Media.csproj",
+        "ZeroUI/src/Wpf/ZeroUI.Wpf/ZeroUI.Wpf.csproj",
+        "ZeroUI/src/ZeroUI.Core.Adapters/ZeroUI.Core.Adapters.csproj",
+        "ZeroUI/src/ZeroUI.Core/ZeroUI.Core.csproj",
+        "ZeroUI/src/ZeroUI.Historian.Sqlite/ZeroUI.Historian.Sqlite.csproj"
+      ],
+      "packageIds": [
+        "ZeroUI.Core",
+        "ZeroUI.Core.Adapters",
+        "ZeroUI.Historian.Sqlite",
+        "ZeroUI.WinForms",
+        "ZeroUI.WinForms.Charts",
+        "ZeroUI.WinForms.Common",
+        "ZeroUI.WinForms.Data",
+        "ZeroUI.WinForms.Design",
+        "ZeroUI.WinForms.Documents",
+        "ZeroUI.WinForms.Editors",
+        "ZeroUI.WinForms.Industrial",
+        "ZeroUI.WinForms.Media",
+        "ZeroUI.Wpf",
+        "ZeroUI.Wpf.Charts",
+        "ZeroUI.Wpf.Common",
+        "ZeroUI.Wpf.Data",
+        "ZeroUI.Wpf.Design",
+        "ZeroUI.Wpf.Documents",
+        "ZeroUI.Wpf.Editors",
+        "ZeroUI.Wpf.Industrial",
+        "ZeroUI.Wpf.Media"
+      ],
+      "testProjects": [
+        "ZeroUI/tests/ZeroUI.Core.Tests/ZeroUI.Core.Tests.csproj",
+        "ZeroUI/tests/ZeroUI.Desktop.Tests/ZeroUI.Desktop.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "concurrency",
+        "data",
+        "geometry",
+        "graphics",
+        "ocr",
+        "primitives",
+        "signal",
+        "storage",
+        "text"
+      ]
+    },
+    {
+      "name": "ZeroUI.React",
+      "scope": "ui-react",
+      "tier": "5",
+      "path": "ZeroUI.React",
+      "releaseMode": "npm",
+      "versionProperty": null,
+      "slnx": null,
+      "packableProjects": [],
+      "packageIds": [],
+      "testProjects": [],
+      "upstreamScopes": []
+    },
+    {
+      "name": "ZeroVector",
+      "scope": "vector",
+      "tier": "2",
+      "path": "ZeroVector",
+      "releaseMode": "in-tree",
+      "versionProperty": "VectorVersion",
+      "slnx": "ZeroVector/ZeroVector.slnx",
+      "packableProjects": [
+        "ZeroVector/src/ZeroVector.Core/ZeroVector.Core.csproj"
+      ],
+      "packageIds": [
+        "ZeroVector.Core"
+      ],
+      "testProjects": [
+        "ZeroVector/tests/ZeroVector.Tests/ZeroVector.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "ZeroVideo",
+      "scope": "video",
+      "tier": "3",
+      "path": "ZeroVideo",
+      "releaseMode": "in-tree",
+      "versionProperty": "VideoVersion",
+      "slnx": "ZeroVideo/ZeroVideo.slnx",
+      "packableProjects": [
+        "ZeroVideo/src/ZeroVideo/ZeroVideo.csproj"
+      ],
+      "packageIds": [
+        "ZeroVideo"
+      ],
+      "testProjects": [
+        "ZeroVideo/tests/ZeroVideo.Tests/ZeroVideo.Tests.csproj"
+      ],
+      "upstreamScopes": [
+        "primitives"
+      ]
+    }
+  ]
+}

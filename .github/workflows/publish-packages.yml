@@ -1,3 +1,5 @@
+# Prefer publish-subsystem.yml with <scope>-v* for independent subsystem releases.
+# The v* tags below remain for umbrella ZeroPlatform releases.
 name: Publish NuGet Packages
 
 on:
