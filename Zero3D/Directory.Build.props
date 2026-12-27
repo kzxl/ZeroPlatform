@@ -1,5 +1,16 @@
 <Project>
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <VersionPrefix Condition="'$(Zero3DVersion)' != ''">$(Zero3DVersion)</VersionPrefix>
+    <VersionPrefix Condition="'$(VersionPrefix)' == ''">3.1.0</VersionPrefix>
+    <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">3.1.0.0</AssemblyVersion>
+    <FileVersion Condition="'$(FileVersion)' == ''">$(VersionPrefix).0</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+    <UseLocalZeroPlatform Condition="'$(UseLocalZeroPlatform)' == '' And Exists('$(MSBuildThisFileDirectory)..\ZeroPlatform.slnx')">true</UseLocalZeroPlatform>
+    <UseLocalZeroPlatform Condition="'$(UseLocalZeroPlatform)' == ''">false</UseLocalZeroPlatform>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)..\Directory.Build.props"
+          Condition="'$(UseLocalZeroPlatform)' == 'true' And Exists('$(MSBuildThisFileDirectory)..\Directory.Build.props')" />
 
   <PropertyGroup Condition="$(MSBuildProjectName.Contains('Tests')) Or $(MSBuildProjectName.Contains('Benchmarks')) Or $(MSBuildProjectName.Contains('Samples')) Or $(MSBuildProjectName.Contains('Demo'))">
     <IsPackable>false</IsPackable>
@@ -8,6 +19,6 @@
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Condition="Exists('README.md')" Include="README.md" Pack="true" PackagePath="\" />
     <None Condition="!Exists('README.md') And Exists('$(MSBuildThisFileDirectory)README.md')" Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
-    <None Condition="Exists('$(MSBuildThisFileDirectory)icon.png')" Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" />
+    <None Condition="'$(UseLocalZeroPlatform)' != 'true' And Exists('$(MSBuildThisFileDirectory)icon.png')" Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 </Project>
