@@ -1,5 +1,11 @@
 <Project>
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <UseLocalZeroPlatform Condition="'$(UseLocalZeroPlatform)' == '' And Exists('$(MSBuildThisFileDirectory)..\ZeroPlatform.slnx')">true</UseLocalZeroPlatform>
+    <UseLocalZeroPlatform Condition="'$(UseLocalZeroPlatform)' == ''">false</UseLocalZeroPlatform>
+    <ZeroUiPackageVersion Condition="'$(ZeroUiPackageVersion)' == ''">3.1.0</ZeroUiPackageVersion>
+  </PropertyGroup>
+
+  <Import Project="..\Directory.Build.props" Condition="'$(UseLocalZeroPlatform)' == 'true' And Exists('$(MSBuildThisFileDirectory)..\Directory.Build.props')" />
 
   <PropertyGroup Condition="$(MSBuildProjectName.Contains('Tests')) Or $(MSBuildProjectName.Contains('Benchmarks')) Or $(MSBuildProjectName.Contains('Samples')) Or $(MSBuildProjectName.Contains('Demo'))">
     <IsPackable>false</IsPackable>
