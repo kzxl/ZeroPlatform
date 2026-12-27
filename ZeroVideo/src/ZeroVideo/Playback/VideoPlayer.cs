@@ -41,30 +41,30 @@ namespace ZeroVideo.Playback
         private long _droppedFramesCount;
 
         public VideoClock Clock { get; } = new VideoClock();
-        public PlaybackState State => _state;
-        public VideoFrameBuffer? CurrentFrame => _currentFrame;
+        public PlaybackState State { get { lock (_lock) return _state; } }
+        public VideoFrameBuffer? CurrentFrame { get { lock (_lock) return _currentFrame; } }
         public int QueueCount { get { lock (_lock) return _frameQueue.Count; } }
 
         /// <summary>Maximum queued frames allowed before applying the drop strategy (default 30).</summary>
         public int MaxQueueCapacity
         {
-            get => _maxQueueCapacity;
+            get { lock (_lock) return _maxQueueCapacity; }
             set
             {
                 if (value <= 0) throw new ArgumentOutOfRangeException(nameof(value), "MaxQueueCapacity must be positive.");
-                _maxQueueCapacity = value;
+                lock (_lock) _maxQueueCapacity = value;
             }
         }
 
         /// <summary>Active frame drop policy when capacity is reached.</summary>
         public FrameDropStrategy DropStrategy
         {
-            get => _dropStrategy;
-            set => _dropStrategy = value;
+            get { lock (_lock) return _dropStrategy; }
+            set { lock (_lock) _dropStrategy = value; }
         }
 
         /// <summary>Total frames dropped due to queue saturation.</summary>
-        public long DroppedFramesCount => _droppedFramesCount;
+        public long DroppedFramesCount { get { lock (_lock) return _droppedFramesCount; } }
 
         public event EventHandler<VideoFrameBuffer>? FrameReady;
         public event EventHandler<PlaybackState>? StateChanged;
@@ -77,41 +77,42 @@ namespace ZeroVideo.Playback
         {
             if (frame == null) throw new ArgumentNullException(nameof(frame));
             VideoFrameBuffer? dropped = null;
+            bool enqueued;
 
             lock (_lock)
             {
-                if (_dropStrategy != FrameDropStrategy.Unbounded && _frameQueue.Count >= _maxQueueCapacity)
+                if (_frameQueue.Count >= _maxQueueCapacity && _dropStrategy == FrameDropStrategy.DropNewest)
                 {
-                    if (_dropStrategy == FrameDropStrategy.DropNewest)
-                    {
-                        _droppedFramesCount++;
-                        dropped = frame;
-                    }
-                    else if (_dropStrategy == FrameDropStrategy.DropOldest)
-                    {
-                        _droppedFramesCount++;
-                        dropped = _frameQueue.Dequeue();
-                        _frameQueue.Enqueue(frame);
-                    }
+                    _droppedFramesCount++;
+                    dropped = frame;
+                    enqueued = false;
+                }
+                else if (_frameQueue.Count >= _maxQueueCapacity && _dropStrategy == FrameDropStrategy.DropOldest)
+                {
+                    _droppedFramesCount++;
+                    dropped = _frameQueue.Dequeue();
+                    _frameQueue.Enqueue(frame);
+                    enqueued = true;
                 }
                 else
                 {
                     _frameQueue.Enqueue(frame);
+                    enqueued = true;
                 }
             }
 
             if (dropped != null)
             {
-                FrameDropped?.Invoke(this, dropped);
-                dropped.Dispose();
-                return false;
+                try { FrameDropped?.Invoke(this, dropped); }
+                finally { dropped.Dispose(); }
             }
 
-            return true;
+            return enqueued;
         }
 
         public void Play()
         {
+            PlaybackState? changedState = null;
             lock (_lock)
             {
                 if (_state == PlaybackState.Playing) return;
@@ -126,35 +127,40 @@ namespace ZeroVideo.Playback
                 }
 
                 _state = PlaybackState.Playing;
-                StateChanged?.Invoke(this, _state);
+                changedState = _state;
             }
+            if (changedState.HasValue) StateChanged?.Invoke(this, changedState.Value);
         }
 
         public void Pause()
         {
+            PlaybackState? changedState = null;
             lock (_lock)
             {
                 if (_state != PlaybackState.Playing) return;
 
                 Clock.Pause();
                 _state = PlaybackState.Paused;
-                StateChanged?.Invoke(this, _state);
+                changedState = _state;
             }
+            if (changedState.HasValue) StateChanged?.Invoke(this, changedState.Value);
         }
 
         public void Stop()
         {
+            List<VideoFrameBuffer> drained = new List<VideoFrameBuffer>();
+            PlaybackState? changedState = null;
             lock (_lock)
             {
                 Clock.Stop();
                 while (_frameQueue.Count > 0)
-                {
-                    var f = _frameQueue.Dequeue();
-                    f.Dispose();
-                }
+                    drained.Add(_frameQueue.Dequeue());
+                _currentFrame = null;
+                if (_state != PlaybackState.Stopped) changedState = PlaybackState.Stopped;
                 _state = PlaybackState.Stopped;
-                StateChanged?.Invoke(this, _state);
             }
+            foreach (var frame in drained) frame.Dispose();
+            if (changedState.HasValue) StateChanged?.Invoke(this, changedState.Value);
         }
 
         public void Seek(TimeSpan position)
@@ -195,7 +201,8 @@ namespace ZeroVideo.Playback
         /// </summary>
         public bool Update()
         {
-            if (_state != PlaybackState.Playing) return false;
+            lock (_lock)
+                if (_state != PlaybackState.Playing) return false;
 
             TimeSpan currentPts = Clock.Position;
             VideoFrameBuffer? frameToPresent = null;
