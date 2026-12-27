@@ -6,8 +6,9 @@ All notable changes to `ZeroConcurrency` are documented in this file.
 
 ## Unreleased
 
-- No changes yet.
 
+- Added `net10.0` target framework.
+- Enabled `IsTrimmable` and `IsAotCompatible` on `net8.0+`.
 ## 3.1.0 — 2026-12-14
 
 ### Added
