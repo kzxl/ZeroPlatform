@@ -22,7 +22,7 @@ namespace ZeroData.Sql.Sql
         /// Gets a cached SQL template for the given expression structure key.
         /// Returns null if not cached.
         /// </summary>
-        public static string GetCachedSql(string structureKey)
+        public static string? GetCachedSql(string structureKey)
         {
             return _cache.TryGetValue(structureKey, out var sql) ? sql : null;
         }

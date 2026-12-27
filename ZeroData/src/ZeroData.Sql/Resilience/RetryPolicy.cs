@@ -38,12 +38,12 @@ namespace ZeroData.Sql.Resilience
         /// Optional callback invoked on each retry attempt: (Exception ex, TimeSpan nextDelay, int attemptNumber).
         /// Useful for enterprise logging and diagnostics.
         /// </summary>
-        public Action<Exception, TimeSpan, int> OnRetry { get; set; }
+        public Action<Exception, TimeSpan, int>? OnRetry { get; set; }
 
         /// <summary>
         /// Optional custom predicate to classify transient exceptions.
         /// </summary>
-        public Func<Exception, bool> TransientPredicate { get; set; }
+        public Func<Exception, bool>? TransientPredicate { get; set; }
 
         private static readonly Random _rng = new Random();
         private static readonly object _rngLock = new object();

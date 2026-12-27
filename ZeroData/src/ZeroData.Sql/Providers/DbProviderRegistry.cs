@@ -62,7 +62,7 @@ namespace ZeroData.Sql.Providers
         /// Registers a factory function for the specified provider name and optional aliases.
         /// Example: DbProviderRegistry.Register("SqlServer", cs => new SqlConnection(cs));
         /// </summary>
-        public static void Register(string providerName, Func<string, IDbConnection> factory, params string[] aliases)
+        public static void Register(string providerName, Func<string, IDbConnection> factory, params string[]? aliases)
         {
             if (string.IsNullOrWhiteSpace(providerName))
                 throw new ArgumentNullException(nameof(providerName));
@@ -85,7 +85,7 @@ namespace ZeroData.Sql.Providers
         /// Registers a factory function for the specified provider name and optional aliases.
         /// Alias of <see cref="Register"/>.
         /// </summary>
-        public static void RegisterProvider(string providerName, Func<string, IDbConnection> factory, params string[] aliases)
+        public static void RegisterProvider(string providerName, Func<string, IDbConnection> factory, params string[]? aliases)
         {
             Register(providerName, factory, aliases);
         }
@@ -97,7 +97,7 @@ namespace ZeroData.Sql.Providers
         {
             if (string.IsNullOrWhiteSpace(providerName))
             {
-                factory = null;
+                factory = null!;
                 return false;
             }
             return Factories.TryGetValue(providerName, out factory);

@@ -19,7 +19,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Gets the cursor value of the last seen item from the previous page.
         /// </summary>
-        public object LastSeenValue { get; }
+        public object? LastSeenValue { get; }
 
         /// <summary>
         /// Gets a value indicating whether sorting is ascending.
@@ -29,7 +29,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Initializes a new instance of the <see cref="SeekColumn"/> class.
         /// </summary>
-        public SeekColumn(string columnName, object lastSeenValue, bool ascending = true)
+        public SeekColumn(string columnName, object? lastSeenValue, bool ascending = true)
         {
             ColumnName = columnName ?? throw new ArgumentNullException(nameof(columnName));
             LastSeenValue = lastSeenValue;

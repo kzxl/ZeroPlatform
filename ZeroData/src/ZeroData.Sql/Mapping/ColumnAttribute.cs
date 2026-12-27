@@ -26,12 +26,12 @@ namespace ZeroData.Sql.Mapping
         /// Gets or sets the name of the column in the database.
         /// If not specified, the property name is used.
         /// </summary>
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
         /// <summary>
         /// Gets or sets the type of the database column.
         /// </summary>
-        public string DbType { get; set; }
+        public string? DbType { get; set; }
 
         /// <summary>
         /// Gets or sets whether this column is the primary key.
@@ -59,7 +59,7 @@ namespace ZeroData.Sql.Mapping
         /// Gets or sets the storage field name for the property value.
         /// Compatible with L2S designer-generated code.
         /// </summary>
-        public string Storage { get; set; }
+        public string? Storage { get; set; }
 
         /// <summary>
         /// Gets or sets whether this column participates in optimistic concurrency checks.
@@ -74,7 +74,7 @@ namespace ZeroData.Sql.Mapping
         /// <summary>
         /// Gets or sets the member access expression for computed or derived values.
         /// </summary>
-        public string Expression { get; set; }
+        public string? Expression { get; set; }
 
         /// <summary>
         /// Gets or sets whether this column is a version/timestamp column.

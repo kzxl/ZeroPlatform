@@ -12,8 +12,8 @@ namespace ZeroData.Sql.Mapping
     /// </summary>
     public class ColumnMapping
     {
-        public PropertyInfo Property { get; set; }
-        public string ColumnName { get; set; }
+        public PropertyInfo Property { get; set; } = null!;
+        public string ColumnName { get; set; } = string.Empty;
         public bool IsPrimaryKey { get; set; }
         public bool IsDbGenerated { get; set; }
         public bool CanBeNull { get; set; }
@@ -23,10 +23,10 @@ namespace ZeroData.Sql.Mapping
         public bool IsVersion { get; set; }
 
         /// <summary>Compiled expression delegate for reading the property value with zero reflection.</summary>
-        public Func<object, object> Getter { get; set; }
+        public Func<object, object?> Getter { get; set; } = null!;
 
-        /// <summary>Compiled expression delegate for setting the property value with zero reflection.</summary>
-        public Action<object, object> Setter { get; set; }
+        /// <summary>Compiled expression delegate for setting the property value with zero reflection. Null for read-only properties.</summary>
+        public Action<object, object?>? Setter { get; set; }
     }
 
     /// <summary>
@@ -35,19 +35,19 @@ namespace ZeroData.Sql.Mapping
     public class AssociationMapping
     {
         /// <summary>Navigation property on the entity (e.g. tbSYS_User_Leader)</summary>
-        public PropertyInfo Property { get; set; }
+        public PropertyInfo Property { get; set; } = null!;
 
         /// <summary>FK column name on this entity (e.g. idLeader)</summary>
-        public string ThisKey { get; set; }
+        public string ThisKey { get; set; } = string.Empty;
 
         /// <summary>PK column name on the related entity (e.g. id)</summary>
-        public string OtherKey { get; set; }
+        public string OtherKey { get; set; } = string.Empty;
 
         /// <summary>True if this side holds the FK</summary>
         public bool IsForeignKey { get; set; }
 
         /// <summary>CLR type of the related entity</summary>
-        public Type OtherType { get; set; }
+        public Type OtherType { get; set; } = null!;
     }
 
     /// <summary>
@@ -56,24 +56,24 @@ namespace ZeroData.Sql.Mapping
     /// </summary>
     public class EntityMapping
     {
-        public Type EntityType { get; set; }
-        public string TableName { get; set; }
-        public IReadOnlyList<ColumnMapping> Columns { get; set; }
-        public IReadOnlyList<ColumnMapping> PrimaryKeys { get; set; }
-        public IReadOnlyList<ColumnMapping> InsertableColumns { get; set; }
-        public IReadOnlyList<ColumnMapping> UpdatableColumns { get; set; }
-        public IReadOnlyList<AssociationMapping> Associations { get; set; }
+        public Type EntityType { get; set; } = null!;
+        public string TableName { get; set; } = string.Empty;
+        public IReadOnlyList<ColumnMapping> Columns { get; set; } = null!;
+        public IReadOnlyList<ColumnMapping> PrimaryKeys { get; set; } = null!;
+        public IReadOnlyList<ColumnMapping> InsertableColumns { get; set; } = null!;
+        public IReadOnlyList<ColumnMapping> UpdatableColumns { get; set; } = null!;
+        public IReadOnlyList<AssociationMapping> Associations { get; set; } = null!;
 
         /// <summary>
         /// Columns flagged with IsVersion=true, used for optimistic concurrency checks.
         /// </summary>
-        public IReadOnlyList<ColumnMapping> VersionColumns { get; set; }
+        public IReadOnlyList<ColumnMapping> VersionColumns { get; set; } = null!;
 
         /// <summary>
         /// One-to-many collection navigation (IsForeignKey=false).
         /// The OtherType is the child element type, ThisKey is PK on parent, OtherKey is FK on child.
         /// </summary>
-        public IReadOnlyList<AssociationMapping> CollectionAssociations { get; set; }
+        public IReadOnlyList<AssociationMapping> CollectionAssociations { get; set; } = null!;
     }
 
     /// <summary>
@@ -182,7 +182,7 @@ namespace ZeroData.Sql.Mapping
                     var cast = Expression.Convert(param, type);
                     var propAccess = Expression.Property(cast, col.Property);
                     var box = Expression.Convert(propAccess, typeof(object));
-                    col.Getter = Expression.Lambda<Func<object, object>>(box, param).Compile();
+                    col.Getter = Expression.Lambda<Func<object, object?>>(box, param).Compile();
                 }
                 catch
                 {
@@ -198,7 +198,7 @@ namespace ZeroData.Sql.Mapping
                         var castTarget = Expression.Convert(targetParam, type);
                         var castVal = Expression.Convert(valParam, col.Property.PropertyType);
                         var assign = Expression.Assign(Expression.Property(castTarget, col.Property), castVal);
-                        col.Setter = Expression.Lambda<Action<object, object>>(assign, targetParam, valParam).Compile();
+                        col.Setter = Expression.Lambda<Action<object, object?>>(assign, targetParam, valParam).Compile();
                     }
                     catch
                     {
@@ -223,8 +223,8 @@ namespace ZeroData.Sql.Mapping
                     associations.Add(new AssociationMapping
                     {
                         Property = prop,
-                        ThisKey = assocAttr.ThisKey,
-                        OtherKey = assocAttr.OtherKey,
+                        ThisKey = assocAttr.ThisKey ?? string.Empty,
+                        OtherKey = assocAttr.OtherKey ?? string.Empty,
                         IsForeignKey = true,
                         OtherType = prop.PropertyType
                     });
@@ -233,7 +233,7 @@ namespace ZeroData.Sql.Mapping
                 {
                     // One-to-many collection navigation
                     var collectionType = prop.PropertyType;
-                    Type elementType = null;
+                    Type? elementType = null;
 
                     // Extract element type from List<T>, IList<T>, IEnumerable<T>, EntitySet<T>
                     if (collectionType.IsGenericType)
@@ -246,8 +246,8 @@ namespace ZeroData.Sql.Mapping
                         collectionAssociations.Add(new AssociationMapping
                         {
                             Property = prop,
-                            ThisKey = assocAttr.ThisKey,    // PK on parent
-                            OtherKey = assocAttr.OtherKey,  // FK on child
+                            ThisKey = assocAttr.ThisKey ?? string.Empty,    // PK on parent
+                            OtherKey = assocAttr.OtherKey ?? string.Empty,  // FK on child
                             IsForeignKey = false,
                             OtherType = elementType
                         });

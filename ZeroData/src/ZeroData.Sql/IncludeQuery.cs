@@ -22,7 +22,7 @@ namespace ZeroData.Sql
         private readonly SqlContext _context;
         private readonly ChangeTracker _changeTracker;
         private readonly List<PropertyInfo> _includes = new List<PropertyInfo>();
-        private List<string> _orderByClauses;
+        private List<string>? _orderByClauses;
         private int? _skip;
         private int? _take;
 
@@ -109,7 +109,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Filters entities with a predicate, loading only specified FK associations.
         /// </summary>
-        public List<T> Where(Expression<Func<T, bool>> predicate)
+        public List<T> Where(Expression<Func<T, bool>>? predicate)
         {
             var mapping = MappingCache.GetMapping<T>();
             var (fullSql, dp) = BuildSql(mapping, predicate);
@@ -125,7 +125,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Returns first matching entity with selective FK loading.
         /// </summary>
-        public T FirstOrDefault(Expression<Func<T, bool>> predicate)
+        public T? FirstOrDefault(Expression<Func<T, bool>>? predicate)
         {
             if (_take == null) _take = 1;
             var mapping = MappingCache.GetMapping<T>();
@@ -157,7 +157,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Async Where with selective FK loading.
         /// </summary>
-        public async Task<List<T>> WhereAsync(Expression<Func<T, bool>> predicate,
+        public async Task<List<T>> WhereAsync(Expression<Func<T, bool>>? predicate,
             CancellationToken ct = default)
         {
             var mapping = MappingCache.GetMapping<T>();
@@ -176,7 +176,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Async FirstOrDefault with selective FK loading.
         /// </summary>
-        public async Task<T> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate,
+        public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>>? predicate,
             CancellationToken ct = default)
         {
             if (_take == null) _take = 1;
@@ -474,7 +474,7 @@ namespace ZeroData.Sql
             _changeTracker.TrackLoaded(entity, mapping);
         }
 
-        private static DynamicParameters ToDp(IDictionary<string, object> parameters)
+        private static DynamicParameters ToDp(IDictionary<string, object>? parameters)
         {
             var dp = new DynamicParameters();
             if (parameters != null)
@@ -482,10 +482,10 @@ namespace ZeroData.Sql
             return dp;
         }
 
-        private static object GetDefault(Type type)
+        private static object? GetDefault(Type type)
             => type.IsValueType ? Activator.CreateInstance(type) : null;
 
-        private static PropertyInfo ExtractProperty(Expression<Func<T, object>> expression)
+        private static PropertyInfo? ExtractProperty(Expression<Func<T, object>> expression)
         {
             var body = expression.Body;
             if (body is UnaryExpression unary && unary.NodeType == ExpressionType.Convert)
@@ -497,10 +497,10 @@ namespace ZeroData.Sql
         /// Builds the full SQL including WHERE, ORDER BY, and pagination.
         /// </summary>
         private (string sql, DynamicParameters dp) BuildSql(
-            EntityMapping mapping, Expression<Func<T, bool>> predicate)
+            EntityMapping mapping, Expression<Func<T, bool>>? predicate)
         {
             var selectAll = SqlGenerator.GenerateSelectAll(mapping, _context.Dialect);
-            IDictionary<string, object> parameters = null;
+            IDictionary<string, object>? parameters = null;
 
             string fullSql;
             if (predicate != null)

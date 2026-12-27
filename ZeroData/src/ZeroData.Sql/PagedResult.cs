@@ -8,7 +8,7 @@ namespace ZeroData.Sql
     public class PagedResult<T>
     {
         /// <summary>The items for the current page.</summary>
-        public List<T> Items { get; set; }
+        public List<T> Items { get; set; } = new List<T>();
 
         /// <summary>Total number of records matching the query (before pagination).</summary>
         public int TotalCount { get; set; }
