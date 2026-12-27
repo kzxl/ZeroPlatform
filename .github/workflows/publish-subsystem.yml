@@ -1,0 +1,341 @@
+name: Publish Subsystem NuGet / npm Package
+
+on:
+  push:
+    tags:
+      - '*-v*'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Subsystem scope from eng/subsystems.json (e.g. graphics, data, concurrency, ui-react)'
+        required: true
+        type: string
+      version_suffix:
+        description: 'Optional prerelease suffix (e.g. preview.1)'
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: 'Build, test, pack, and validate without pushing to NuGet/npm'
+        required: false
+        type: boolean
+        default: false
+      skip_upstream_nuget_check:
+        description: 'Skip checking whether upstream Zero* dependencies are already live on NuGet.org'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  resolve:
+    name: Resolve Subsystem Scope
+    runs-on: ubuntu-latest
+    if: github.repository == 'kzxl/ZeroPlatform'
+    outputs:
+      scope: ${{ steps.parse.outputs.scope }}
+      tag_version: ${{ steps.parse.outputs.tag_version }}
+      version_suffix: ${{ steps.parse.outputs.version_suffix }}
+      release_mode: ${{ steps.parse.outputs.release_mode }}
+      subsystem_name: ${{ steps.parse.outputs.subsystem_name }}
+      subsystem_path: ${{ steps.parse.outputs.subsystem_path }}
+      version_property: ${{ steps.parse.outputs.version_property }}
+      dry_run: ${{ steps.parse.outputs.dry_run }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Parse Tag or Dispatch Inputs
+        id: parse
+        shell: pwsh
+        run: |
+          $isTag = "${{ github.event_name }}" -eq "push"
+          if ($isTag) {
+            $tagName = "${{ github.ref_name }}"
+            if ($tagName -notmatch '^([a-z0-9-]+)-v(.+)$') {
+              Write-Error "Tag '$tagName' does not match required format '<scope>-v<version>'."
+              exit 1
+            }
+            $scope = $Matches[1].ToLowerInvariant()
+            $tagVersion = $Matches[2].Trim()
+            $dryRun = "false"
+            $suffix = ""
+          } else {
+            $scope = "${{ inputs.scope }}".Trim().ToLowerInvariant()
+            $tagVersion = ""
+            $dryRun = "${{ inputs.dry_run }}".ToLowerInvariant()
+            $suffix = "${{ inputs.version_suffix }}".Trim()
+          }
+
+          if ($scope -eq 'primitives') {
+            Write-Error "ZeroPrimitives is released from its standalone repository kzxl/ZeroPrimitives via v* tags."
+            exit 1
+          }
+          if ($scope -eq 'ui') {
+            Write-Error "ZeroUI is released from its standalone repository kzxl/ZeroUI via v* tags."
+            exit 1
+          }
+
+          $manifest = Get-Content -Path "eng/subsystems.json" -Raw | ConvertFrom-Json
+          $entry = $manifest.subsystems | Where-Object { $_.scope -eq $scope } | Select-Object -First 1
+          if (-not $entry) {
+            Write-Error "Scope '$scope' was not found in eng/subsystems.json."
+            exit 1
+          }
+
+          if ($entry.releaseMode -eq 'submodule') {
+            Write-Error "Subsystem '$($entry.name)' is an independent submodule; release it from its own repository via v* tags."
+            exit 1
+          }
+
+          if ($entry.releaseMode -eq 'in-tree') {
+            $propsPath = Join-Path $entry.path "Directory.Build.props"
+            $propsContent = Get-Content -Path $propsPath -Raw
+            if ($propsContent -notmatch "<VersionPrefix\s+Condition=""'\$\(VersionPrefix\)' == ''"">([^<]+)</VersionPrefix>") {
+              Write-Error "Could not locate default <VersionPrefix> in $propsPath."
+              exit 1
+            }
+            $versionPrefix = $Matches[1].Trim()
+            if ($isTag) {
+              if ($tagVersion -eq $versionPrefix) {
+                $suffix = ""
+              } elseif ($tagVersion -like "$versionPrefix-*") {
+                $suffix = $tagVersion.Substring($versionPrefix.Length + 1)
+                if ([string]::IsNullOrWhiteSpace($suffix)) {
+                  Write-Error "Invalid prerelease tag '$tagName'."
+                  exit 1
+                }
+              } else {
+                Write-Error "Tag '$tagName' ($tagVersion) does not match default VersionPrefix '$versionPrefix' in $propsPath."
+                exit 1
+              }
+            } else {
+              $tagVersion = if ($suffix) { "$versionPrefix-$suffix" } else { $versionPrefix }
+            }
+          } elseif ($entry.releaseMode -eq 'npm') {
+            $pkgJson = Get-Content -Path (Join-Path $entry.path "package.json") -Raw | ConvertFrom-Json
+            $pkgVersion = "$($pkgJson.version)".Trim()
+            if ($isTag -and $tagVersion -ne $pkgVersion) {
+              Write-Error "Tag '$tagName' ($tagVersion) does not match package.json version '$pkgVersion'."
+              exit 1
+            }
+            if (-not $isTag) {
+              $tagVersion = $pkgVersion
+            }
+          }
+
+          "scope=$scope" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "tag_version=$tagVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "version_suffix=$suffix" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "release_mode=$($entry.releaseMode)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "subsystem_name=$($entry.name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "subsystem_path=$($entry.path)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "version_property=$($entry.versionProperty)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "dry_run=$dryRun" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+  publish-nuget:
+    name: Build, Test, Pack & Publish (${{ needs.resolve.outputs.subsystem_name }})
+    needs: resolve
+    if: needs.resolve.outputs.release_mode == 'in-tree'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Build & Test Subsystem (All TFMs)
+        shell: pwsh
+        run: |
+          $scope = "${{ needs.resolve.outputs.scope }}"
+          $suffix = "${{ needs.resolve.outputs.version_suffix }}"
+          $manifest = Get-Content -Path "eng/subsystems.json" -Raw | ConvertFrom-Json
+          $entry = $manifest.subsystems | Where-Object { $_.scope -eq $scope } | Select-Object -First 1
+          $allProjects = @($entry.packableProjects) + @($entry.testProjects)
+
+          foreach ($proj in $allProjects) {
+            Write-Host "Restoring $proj..."
+            dotnet restore $proj
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          foreach ($proj in $allProjects) {
+            $buildArgs = @('build', $proj, '-c', 'Release', '--no-restore')
+            if ($suffix) { $buildArgs += "-p:VersionSuffix=$suffix" }
+            Write-Host "Building $proj..."
+            & dotnet @buildArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          foreach ($testProj in @($entry.testProjects)) {
+            Write-Host "Testing $testProj (all TFMs)..."
+            dotnet test $testProj -c Release --no-build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Pack Subsystem & Verify Whole-Family Lockstep
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $scope = "${{ needs.resolve.outputs.scope }}"
+          $suffix = "${{ needs.resolve.outputs.version_suffix }}"
+          $manifest = Get-Content -Path "eng/subsystems.json" -Raw | ConvertFrom-Json
+          $entry = $manifest.subsystems | Where-Object { $_.scope -eq $scope } | Select-Object -First 1
+          $expectedIds = @($entry.packageIds)
+          $outDir = "./nupkgs-sub"
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+
+          foreach ($proj in @($entry.packableProjects)) {
+            $packArgs = @('pack', $proj, '-c', 'Release', '--no-build', '-o', $outDir)
+            if ($suffix) { $packArgs += "-p:VersionSuffix=$suffix" }
+            Write-Host "Packing $proj..."
+            & dotnet @packArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          $nupkgs = @(Get-ChildItem -Path $outDir -Filter '*.nupkg')
+          $selected = New-Object System.Collections.Generic.List[object]
+          foreach ($pkg in $nupkgs) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($pkg.FullName)
+            try {
+              $nuspecEntry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
+              if (-not $nuspecEntry) { throw "Missing .nuspec in $($pkg.Name)" }
+              $reader = New-Object System.IO.StreamReader($nuspecEntry.Open())
+              try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+              $meta = $nuspec.package.metadata
+              if ($expectedIds -contains $meta.id) {
+                $deps = @($meta.dependencies.group.dependency) | Where-Object { $_ }
+                $selected.Add([pscustomobject]@{ Id = "$($meta.id)"; Version = "$($meta.version)"; File = $pkg.FullName; Deps = $deps })
+              }
+            } finally {
+              $zip.Dispose()
+            }
+          }
+
+          $missingIds = @($expectedIds | Where-Object { $id = $_; -not ($selected | Where-Object { $_.Id -eq $id }) })
+          if ($missingIds.Count -gt 0) {
+            Write-Error "Missing expected package(s) in release batch: $($missingIds -join ', ')"
+            exit 1
+          }
+
+          $available = @{}
+          foreach ($m in $selected) { $available["$($m.Id)|$($m.Version)"] = $true }
+          $upstream = @{}
+          foreach ($m in $selected) {
+            foreach ($dep in $m.Deps) {
+              if ($expectedIds -contains "$($dep.id)") {
+                if (-not $available.ContainsKey("$($dep.id)|$($dep.version)")) {
+                  Write-Error "Lockstep violation: $($m.Id) $($m.Version) requires $($dep.id) $($dep.version), which is not in this batch."
+                  exit 1
+                }
+              } elseif ("$($dep.id)" -like 'Zero*') {
+                $upstream["$($dep.id)|$($dep.version)"] = $true
+              }
+            }
+          }
+
+          Write-Host "Verified whole-family lockstep for $($selected.Count)/$($expectedIds.Count) package(s)."
+          Set-Content -Path "./sub-selected-files.txt" -Value @($selected.File) -Encoding utf8
+          Set-Content -Path "./sub-upstream-deps.txt" -Value @($upstream.Keys | Sort-Object -Unique) -Encoding utf8
+
+      - name: Verify Upstream Zero* Dependencies on NuGet.org
+        if: needs.resolve.outputs.version_suffix == '' && inputs.skip_upstream_nuget_check != true
+        shell: pwsh
+        run: |
+          $pins = @(Get-Content "./sub-upstream-deps.txt" | Where-Object { $_.Trim() })
+          if ($pins.Count -eq 0) {
+            Write-Host "No upstream Zero* dependencies recorded."
+            exit 0
+          }
+          $missing = @()
+          foreach ($pin in $pins) {
+            $parts = $pin.Split('|')
+            $id = $parts[0].ToLowerInvariant()
+            $version = $parts[1].ToLowerInvariant()
+            $indexUrl = "https://api.nuget.org/v3-flatcontainer/$id/index.json"
+            try {
+              $indexJson = Invoke-RestMethod -Uri $indexUrl -Method Get
+              if ($indexJson.versions -notcontains $version) {
+                $missing += "$($parts[0]) $version"
+              } else {
+                Write-Host "Verified $($parts[0]) $version is live on NuGet.org."
+              }
+            } catch {
+              $missing += "$($parts[0]) $version (feed unavailable)"
+            }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Error "Upstream dependencies not yet published on NuGet.org: $($missing -join ', ')."
+            exit 1
+          }
+
+      - name: NuGet Login (Trusted Publishing OIDC)
+        if: needs.resolve.outputs.dry_run != 'true'
+        id: nuget-login
+        continue-on-error: true
+        uses: NuGet/login@v1
+        with:
+          user: kzxl
+
+      - name: Push Subsystem Packages to NuGet.org
+        if: needs.resolve.outputs.dry_run != 'true'
+        shell: pwsh
+        run: |
+          $apiKey = "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
+          if (-not $apiKey -or $apiKey.Trim() -eq "") {
+            $apiKey = "${{ secrets.NUGET_API_KEY }}"
+          }
+          if (-not $apiKey -or $apiKey.Trim() -eq "") {
+            Write-Error "No valid NuGet credentials found. Configure NuGet Trusted Publishing or NUGET_API_KEY secret."
+            exit 1
+          }
+          $files = @(Get-Content "./sub-selected-files.txt" | Where-Object { $_.Trim() })
+          foreach ($file in $files) {
+            Write-Host "Pushing $(Split-Path -Leaf $file)..."
+            dotnet nuget push $file --api-key $apiKey --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  publish-npm:
+    name: Build, Pack & Publish (${{ needs.resolve.outputs.subsystem_name }})
+    needs: resolve
+    if: needs.resolve.outputs.release_mode == 'npm'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Build & Verify npm Package
+        working-directory: ${{ needs.resolve.outputs.subsystem_path }}
+        run: |
+          npm ci
+          npm run build
+          npm pack --dry-run
+
+      - name: Publish to npm
+        if: needs.resolve.outputs.dry_run != 'true' && env.NPM_TOKEN != ''
+        working-directory: ${{ needs.resolve.outputs.subsystem_path }}
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm publish --access public
