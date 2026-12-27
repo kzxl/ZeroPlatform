@@ -73,11 +73,11 @@ namespace ZeroTwin3D.Tests
             Assert.NotNull(robot);
             Assert.Equal("test_robot", robot.Name);
             Assert.Equal(2, robot.Links.Count);
-            Assert.Equal(1, robot.Joints.Count);
+            Assert.Single(robot.Joints);
 
             // Root node must be base_link
             Assert.Equal("base_link", robot.RootNode.Name);
-            Assert.Equal(1, robot.RootNode.Children.Count);
+            Assert.Single(robot.RootNode.Children);
             Assert.Equal("arm_link", robot.RootNode.Children[0].Name);
 
             // Visual meshes attached
@@ -85,7 +85,7 @@ namespace ZeroTwin3D.Tests
             Assert.NotNull(robot.RootNode.Children[0].Mesh);
 
             // Kinematics linkage mapped
-            Assert.Equal(1, robot.Kinematics.Links.Count);
+            Assert.Single(robot.Kinematics.Links);
             var fk = robot.Kinematics.ComputeForwardKinematics(new[] { 0f });
             Assert.NotNull(fk);
         }
