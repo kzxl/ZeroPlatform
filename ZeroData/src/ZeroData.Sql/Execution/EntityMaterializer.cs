@@ -18,13 +18,13 @@ namespace ZeroData.Sql.Execution
     /// </summary>
     public static class EntityMaterializer
     {
-        private static readonly ConcurrentDictionary<(Type TargetType, string SchemaKey), Func<IDataReader, ValueConverterCollection, object>> DelegateCache
-            = new ConcurrentDictionary<(Type TargetType, string SchemaKey), Func<IDataReader, ValueConverterCollection, object>>();
+        private static readonly ConcurrentDictionary<(Type TargetType, string SchemaKey), Func<IDataReader, ValueConverterCollection?, object>> DelegateCache
+            = new ConcurrentDictionary<(Type TargetType, string SchemaKey), Func<IDataReader, ValueConverterCollection?, object>>();
 
         /// <summary>
         /// Materializes the current row of the IDataReader into an instance of T.
         /// </summary>
-        public static T Materialize<T>(IDataReader reader, ValueConverterCollection converters = null)
+        public static T Materialize<T>(IDataReader reader, ValueConverterCollection? converters = null)
         {
             var materializer = GetMaterializer<T>(reader);
             return materializer(reader, converters);
@@ -33,7 +33,7 @@ namespace ZeroData.Sql.Execution
         /// <summary>
         /// Materializes the current row of the IDataReader into an instance of the specified target type.
         /// </summary>
-        public static object Materialize(IDataReader reader, Type targetType, ValueConverterCollection converters = null)
+        public static object Materialize(IDataReader reader, Type targetType, ValueConverterCollection? converters = null)
         {
             var materializer = GetMaterializer(targetType, reader);
             return materializer(reader, converters);
@@ -43,7 +43,7 @@ namespace ZeroData.Sql.Execution
         /// Pre-resolves and caches the row materialization delegate for type T based on the reader's schema.
         /// Call this once before reader.Read() loops to avoid computing schema keys and looking up dictionaries per row.
         /// </summary>
-        public static Func<IDataReader, ValueConverterCollection, T> GetMaterializer<T>(IDataReader reader)
+        public static Func<IDataReader, ValueConverterCollection?, T> GetMaterializer<T>(IDataReader reader)
         {
             var targetType = typeof(T);
 
@@ -73,7 +73,7 @@ namespace ZeroData.Sql.Execution
         /// Pre-resolves and caches the row materialization delegate for targetType based on the reader's schema.
         /// Call this once before reader.Read() loops to avoid computing schema keys and looking up dictionaries per row.
         /// </summary>
-        public static Func<IDataReader, ValueConverterCollection, object> GetMaterializer(Type targetType, IDataReader reader)
+        public static Func<IDataReader, ValueConverterCollection?, object> GetMaterializer(Type targetType, IDataReader reader)
         {
             if (targetType == null)
                 throw new ArgumentNullException(nameof(targetType));
@@ -100,7 +100,7 @@ namespace ZeroData.Sql.Execution
             return materializer;
         }
 
-        private static object MaterializeScalar(IDataReader reader, Type targetType, ValueConverterCollection converters)
+        private static object MaterializeScalar(IDataReader reader, Type targetType, ValueConverterCollection? converters)
         {
             if (reader.IsDBNull(0))
             {
@@ -211,7 +211,7 @@ namespace ZeroData.Sql.Execution
             return null;
         }
 
-        private static Func<IDataReader, ValueConverterCollection, object> BuildMaterializer(Type targetType, IDataReader reader)
+        private static Func<IDataReader, ValueConverterCollection?, object> BuildMaterializer(Type targetType, IDataReader reader)
         {
             var ctor = targetType.GetConstructor(Type.EmptyTypes);
             if (ctor == null && targetType.IsValueType)
@@ -306,7 +306,7 @@ namespace ZeroData.Sql.Execution
                 expressions.Add(Expression.Convert(instanceVar, typeof(object)));
 
                 var body = Expression.Block(new[] { instanceVar }, expressions);
-                var lambda = Expression.Lambda<Func<IDataReader, ValueConverterCollection, object>>(body, readerParam, convertersParam);
+                var lambda = Expression.Lambda<Func<IDataReader, ValueConverterCollection?, object>>(body, readerParam, convertersParam);
                 return lambda.Compile();
             }
             catch
@@ -373,7 +373,7 @@ namespace ZeroData.Sql.Execution
             return Expression.Call(toGenericMethod.MakeGenericMethod(targetType), rawValExpr);
         }
 
-        private static Func<IDataReader, ValueConverterCollection, object> BuildFallbackMaterializer(Type targetType, IDataReader reader)
+        private static Func<IDataReader, ValueConverterCollection?, object> BuildFallbackMaterializer(Type targetType, IDataReader reader)
         {
             EntityMapping mapping = null;
             try { mapping = MappingCache.GetMapping(targetType); } catch { }
