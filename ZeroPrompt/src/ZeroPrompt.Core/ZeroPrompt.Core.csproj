@@ -1,12 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net462;net8.0;net10.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <Description>Pure C# Prompt Engineering &amp; Grammar-Constrained Token Decoding Engine (Zero-Allocation Templates, JSON Schema Finite Automata, Logit Masking, and Dynamic Few-Shot Exemplars) for .NET.</Description>
     <PackageTags>prompt;templating;grammar;json-schema;constrained-decoding;logit-masking;few-shot;rag;ai;agent;zeroprompt</PackageTags>
   </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net462'">
     <PackageReference Include="System.Memory" Version="4.5.5" />

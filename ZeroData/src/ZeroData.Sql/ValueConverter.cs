@@ -16,13 +16,13 @@ namespace ZeroData.Sql
         public Type DbType { get; }
 
         /// <summary>Converts model value → database value (for INSERT/UPDATE)</summary>
-        public Func<object, object> ToDb { get; }
+        public Func<object, object?> ToDb { get; }
 
         /// <summary>Converts database value → model value (for SELECT/read)</summary>
-        public Func<object, object> FromDb { get; }
+        public Func<object, object?> FromDb { get; }
 
         public ValueConverter(Type modelType, Type dbType,
-            Func<object, object> toDb, Func<object, object> fromDb)
+            Func<object, object?> toDb, Func<object, object?> fromDb)
         {
             ModelType = modelType ?? throw new ArgumentNullException(nameof(modelType));
             DbType = dbType ?? throw new ArgumentNullException(nameof(dbType));
@@ -65,7 +65,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Gets the converter for a model type, or null if none registered.
         /// </summary>
-        public ValueConverter GetConverter(Type modelType)
+        public ValueConverter? GetConverter(Type modelType)
         {
             if (_converters.TryGetValue(modelType, out var converter))
                 return converter;
@@ -89,7 +89,7 @@ namespace ZeroData.Sql
         /// Converts a model value to its database representation.
         /// Returns the original value if no converter is registered.
         /// </summary>
-        public object ConvertToDb(object value, Type modelType)
+        public object? ConvertToDb(object? value, Type modelType)
         {
             if (value == null) return null;
             var converter = GetConverter(modelType);
@@ -102,7 +102,7 @@ namespace ZeroData.Sql
         /// Converts a database value back to its model representation.
         /// Returns the original value if no converter is registered for the model type.
         /// </summary>
-        public object ConvertFromDb(object value, Type modelType)
+        public object? ConvertFromDb(object? value, Type modelType)
         {
             if (value == null) return null;
             var converter = GetConverter(modelType);

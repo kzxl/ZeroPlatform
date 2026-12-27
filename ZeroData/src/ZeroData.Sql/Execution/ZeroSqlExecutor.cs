@@ -148,7 +148,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Executes a query and returns the first row materialized to T, or default(T) if no rows found.
         /// </summary>
-        public static T QueryFirstOrDefault<T>(
+        public static T? QueryFirstOrDefault<T>(
             this IDbConnection connection,
             string sql,
             object? param = null,
@@ -426,7 +426,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Asynchronously executes a query and returns the first row materialized to T, or default(T) if no rows found.
         /// </summary>
-        public static async Task<T> QueryFirstOrDefaultAsync<T>(
+        public static async Task<T?> QueryFirstOrDefaultAsync<T>(
             this IDbConnection connection,
             string sql,
             object? param = null,
@@ -597,7 +597,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Executes a query and returns the first column of the first row converted to T.
         /// </summary>
-        public static T ExecuteScalar<T>(
+        public static T? ExecuteScalar<T>(
             this IDbConnection connection,
             string sql,
             object? param = null,
@@ -622,7 +622,7 @@ namespace ZeroData.Sql
 
                     if (converters != null && converters.HasConverter(typeof(T)))
                     {
-                        return (T)converters.ConvertFromDb(result, typeof(T));
+                        return (T?)converters.ConvertFromDb(result, typeof(T));
                     }
 
                     return FastConvert.ChangeType<T>(result);
@@ -637,7 +637,7 @@ namespace ZeroData.Sql
         /// <summary>
         /// Asynchronously executes a query and returns the first column of the first row converted to T.
         /// </summary>
-        public static async Task<T> ExecuteScalarAsync<T>(
+        public static async Task<T?> ExecuteScalarAsync<T>(
             this IDbConnection connection,
             string sql,
             object? param = null,
@@ -663,7 +663,7 @@ namespace ZeroData.Sql
             {
                 using (var cmd = PrepareCommand(connection, sql, param, transaction, commandTimeout, commandType, converters))
                 {
-                    object result;
+                    object? result;
                     if (cmd is DbCommand dbCmd)
                         result = await dbCmd.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
                     else
@@ -674,7 +674,7 @@ namespace ZeroData.Sql
 
                     if (converters != null && converters.HasConverter(typeof(T)))
                     {
-                        return (T)converters.ConvertFromDb(result, typeof(T));
+                        return (T?)converters.ConvertFromDb(result, typeof(T));
                     }
 
                     return FastConvert.ChangeType<T>(result);
@@ -752,7 +752,7 @@ namespace ZeroData.Sql
                 converters);
         }
 
-        public static T QueryFirstOrDefault<T>(
+        public static T? QueryFirstOrDefault<T>(
             this IDbConnection connection,
             CommandDefinition command,
             ValueConverterCollection? converters = null)
@@ -766,7 +766,7 @@ namespace ZeroData.Sql
                 converters);
         }
 
-        public static Task<T> QueryFirstOrDefaultAsync<T>(
+        public static Task<T?> QueryFirstOrDefaultAsync<T>(
             this IDbConnection connection,
             CommandDefinition command,
             ValueConverterCollection? converters = null)
@@ -810,7 +810,7 @@ namespace ZeroData.Sql
                 converters);
         }
 
-        public static T ExecuteScalar<T>(
+        public static T? ExecuteScalar<T>(
             this IDbConnection connection,
             CommandDefinition command,
             ValueConverterCollection? converters = null)

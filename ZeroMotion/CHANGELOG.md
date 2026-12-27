@@ -8,7 +8,7 @@ are published by pushing a `motion-v<VersionPrefix>` tag (override with `-p:Moti
 
 ## Unreleased
 
-- No changes yet.
+- Added `net10.0` target framework.
 
 ## 3.1.0 — 2026-12-14
 

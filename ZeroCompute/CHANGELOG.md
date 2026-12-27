@@ -9,8 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-- No changes yet.
 
+- Added `net10.0` target framework.
 ## [1.4.0] - 2026-10-06
 
 ### Major Architectural Milestone: Deep Learning & Heterogeneous Compute Substrate

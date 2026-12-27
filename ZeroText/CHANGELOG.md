@@ -9,7 +9,8 @@ are published by pushing a `text-v<VersionPrefix>` tag (override with `-p:TextVe
 ## Unreleased
 
 - Moved the `ZeroText` solution folder to Tier 0 (`/00_L0_CoreFoundation/ZeroText/`) in `ZeroPlatform.slnx`.
-
+- Added `net10.0` target framework.
+- Enabled `IsTrimmable` and `IsAotCompatible` on `net8.0+`.
 ## 3.1.0 — 2026-12-14
 
 - Baseline version aligned with `ZeroPlatform` v3.1.0.

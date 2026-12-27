@@ -19,7 +19,7 @@ namespace ZeroData.Sql.ChangeTracking
         /// Used by SqlGenerator.GeneratePartialUpdate() to generate SET only for changed columns.
         /// Null means all columns should be updated (full update).
         /// </summary>
-        public IReadOnlyList<string> ChangedProperties { get; set; }
+        public IReadOnlyList<string>? ChangedProperties { get; set; }
 
         public TrackedEntity(object entity, Type entityType, EntityState state)
         {

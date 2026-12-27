@@ -8,6 +8,8 @@ are published by pushing a `video-v<VersionPrefix>` tag (override with `-p:Video
 
 ## Unreleased
 
+- Added `net10.0` target framework.
+
 - Fixed `VideoPlayer.EnqueueFrame` to return `true` when `FrameDropStrategy.DropOldest` drops the oldest frame and queues the new frame; invoked `FrameDropped` and disposed dropped frames outside `_lock`.
 - Synchronized `VideoPlayer` state/config/counter properties and `Update()` under `_lock`; invoked `StateChanged` outside `_lock`; cleared `CurrentFrame` and disposed drained queue frames outside `_lock` in `Stop()`.
 - Added `VideoPlayerRegressionTests` covering `DropOldest`, `DropNewest`, and concurrent stress safety.

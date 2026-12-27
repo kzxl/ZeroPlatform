@@ -8,8 +8,8 @@ are published by pushing a `system-v<VersionPrefix>` tag (override with `-p:Syst
 
 ## Unreleased
 
-- No changes yet.
 
+- Added `net10.0-windows` and `net10.0` target frameworks.
 ## 3.1.0 — 2026-12-14
 
 - Baseline version aligned with `ZeroPlatform` v3.1.0.

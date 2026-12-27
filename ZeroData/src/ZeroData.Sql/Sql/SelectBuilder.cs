@@ -20,7 +20,7 @@ namespace ZeroData.Sql.Sql
         private readonly EntityMapping _mapping;
         private readonly ISqlDialect _dialect;
 
-        public SelectBuilder(EntityMapping mapping, ISqlDialect dialect = null)
+        public SelectBuilder(EntityMapping mapping, ISqlDialect? dialect = null)
         {
             _mapping = mapping ?? throw new ArgumentNullException(nameof(mapping));
             _dialect = dialect ?? SqlGenerator.DefaultDialect;
@@ -140,7 +140,7 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Gets the property name from an expression, unwrapping Convert if needed.
         /// </summary>
-        private string GetPropertyName(Expression expr)
+        private string? GetPropertyName(Expression expr)
         {
             // Unwrap Convert (e.g., (object)x.Id)
             if (expr is UnaryExpression unary && unary.NodeType == ExpressionType.Convert)
@@ -167,9 +167,9 @@ namespace ZeroData.Sql.Sql
         private struct SelectColumn
         {
             public string ColumnName;
-            public string Alias;
+            public string? Alias;
 
-            public SelectColumn(string columnName, string alias)
+            public SelectColumn(string columnName, string? alias)
             {
                 ColumnName = columnName;
                 Alias = alias;

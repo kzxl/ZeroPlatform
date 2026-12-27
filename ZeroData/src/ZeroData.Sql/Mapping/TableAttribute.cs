@@ -13,6 +13,6 @@ namespace ZeroData.Sql.Mapping
         /// Gets or sets the name of the table in the database.
         /// If not specified, the class name is used.
         /// </summary>
-        public string Name { get; set; }
+        public string? Name { get; set; }
     }
 }

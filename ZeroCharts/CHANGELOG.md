@@ -8,7 +8,7 @@ are published by pushing a `charts-v<VersionPrefix>` tag (override with `-p:Char
 
 ## Unreleased
 
-- No changes yet.
+- Added `net10.0-windows` target framework.
 
 ## 3.1.0 — 2026-12-14
 

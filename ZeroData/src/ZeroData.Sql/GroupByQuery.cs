@@ -19,20 +19,20 @@ namespace ZeroData.Sql
         private readonly EntityMapping _mapping;
         private readonly string _tableName;
         private readonly LambdaExpression _groupByExpression;
-        private readonly string _whereClause;
-        private readonly IDictionary<string, object> _whereParameters;
+        private readonly string? _whereClause;
+        private readonly IDictionary<string, object>? _whereParameters;
         private readonly ZeroData.Sql.Dialects.ISqlDialect _dialect;
-        private LambdaExpression _havingClause;
-        private List<string> _orderByClauses;
+        private LambdaExpression? _havingClause;
+        private List<string>? _orderByClauses;
 
         internal GroupByQuery(
             SqlContext context,
             EntityMapping mapping,
             string tableName,
             LambdaExpression groupByExpression,
-            string whereClause,
-            IDictionary<string, object> whereParameters,
-            ZeroData.Sql.Dialects.ISqlDialect dialect = null)
+            string? whereClause,
+            IDictionary<string, object>? whereParameters,
+            ZeroData.Sql.Dialects.ISqlDialect? dialect = null)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _mapping = mapping ?? throw new ArgumentNullException(nameof(mapping));

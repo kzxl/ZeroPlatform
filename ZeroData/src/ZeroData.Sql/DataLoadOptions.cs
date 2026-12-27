@@ -42,7 +42,7 @@ namespace ZeroData.Sql
             return _loadRules.TryGetValue(entityType, out var rules) ? rules : new List<PropertyInfo>();
         }
 
-        private static PropertyInfo ExtractProperty<T>(Expression<Func<T, object>> expression)
+        private static PropertyInfo? ExtractProperty<T>(Expression<Func<T, object>> expression)
         {
             var body = expression.Body;
 

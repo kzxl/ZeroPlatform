@@ -26,13 +26,13 @@ namespace ZeroData.Sql.Sql
         /// </summary>
         public static ISqlDialect DefaultDialect { get; set; } = new SqlServerDialect();
 
-        private static string CacheKey(Type type, ISqlDialect dialect)
+        private static string CacheKey(Type type, ISqlDialect? dialect)
             => type.FullName + "::" + (dialect ?? DefaultDialect).ProviderName;
 
         /// <summary>
         /// Generates a SELECT * statement for the entity type using the specified dialect.
         /// </summary>
-        public static string GenerateSelectAll(EntityMapping mapping, ISqlDialect dialect = null)
+        public static string GenerateSelectAll(EntityMapping mapping, ISqlDialect? dialect = null)
         {
             var d = dialect ?? DefaultDialect;
             return _selectAllCache.GetOrAdd(CacheKey(mapping.EntityType, d),
@@ -44,7 +44,7 @@ namespace ZeroData.Sql.Sql
         /// Skips IsDbGenerated columns.
         /// Returns the generated identity value if any PK is IsDbGenerated.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GenerateInsert(
+        public static (string Sql, IDictionary<string, object?> Parameters) GenerateInsert(
             EntityMapping mapping, object entity)
         {
             return GenerateInsert(mapping, entity, DefaultDialect);
@@ -53,7 +53,7 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Generates a parameterized INSERT statement using the specified dialect.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GenerateInsert(
+        public static (string Sql, IDictionary<string, object?> Parameters) GenerateInsert(
             EntityMapping mapping, object entity, ISqlDialect dialect)
         {
             var d = dialect ?? DefaultDialect;
@@ -74,7 +74,7 @@ namespace ZeroData.Sql.Sql
         /// Generates a parameterized DELETE statement using primary key(s).
         /// If entity has [SoftDelete] attribute, generates UPDATE SET {Column}=1 instead.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GenerateDelete(
+        public static (string Sql, IDictionary<string, object?> Parameters) GenerateDelete(
             EntityMapping mapping, object entity)
         {
             return GenerateDelete(mapping, entity, DefaultDialect);
@@ -83,7 +83,7 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Generates a parameterized DELETE (or soft-delete UPDATE) using the specified dialect.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GenerateDelete(
+        public static (string Sql, IDictionary<string, object?> Parameters) GenerateDelete(
             EntityMapping mapping, object entity, ISqlDialect dialect)
         {
             var d = dialect ?? DefaultDialect;
@@ -114,7 +114,7 @@ namespace ZeroData.Sql.Sql
                 });
             }
 
-            var parameters = new Dictionary<string, object>();
+            var parameters = new Dictionary<string, object?>();
             foreach (var pk in mapping.PrimaryKeys)
                 parameters[$"@pk_{pk.ColumnName}"] = pk.Property.GetValue(entity);
 
@@ -125,7 +125,7 @@ namespace ZeroData.Sql.Sql
         /// Generates a parameterized UPDATE statement.
         /// Updates all non-PK, non-DbGenerated columns.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GenerateUpdate(
+        public static (string Sql, IDictionary<string, object?> Parameters) GenerateUpdate(
             EntityMapping mapping, object entity)
         {
             return GenerateUpdate(mapping, entity, DefaultDialect);
@@ -134,7 +134,7 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Generates a parameterized UPDATE statement using the specified dialect.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GenerateUpdate(
+        public static (string Sql, IDictionary<string, object?> Parameters) GenerateUpdate(
             EntityMapping mapping, object entity, ISqlDialect dialect)
         {
             var d = dialect ?? DefaultDialect;
@@ -173,7 +173,7 @@ namespace ZeroData.Sql.Sql
         /// Generates a partial UPDATE statement — only SET columns that have changed.
         /// Used by dirty update feature when ChangedProperties is available.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GeneratePartialUpdate(
+        public static (string? Sql, IDictionary<string, object?>? Parameters) GeneratePartialUpdate(
             EntityMapping mapping, object entity, IReadOnlyList<string> changedProperties)
         {
             return GeneratePartialUpdate(mapping, entity, changedProperties, DefaultDialect);
@@ -182,7 +182,7 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Generates a partial UPDATE statement using the specified dialect.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) GeneratePartialUpdate(
+        public static (string? Sql, IDictionary<string, object?>? Parameters) GeneratePartialUpdate(
             EntityMapping mapping, object entity, IReadOnlyList<string> changedProperties, ISqlDialect dialect)
         {
             var d = dialect ?? DefaultDialect;
@@ -218,13 +218,13 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Converts L2S-style positional parameters ({0}, {1}, ...) to named Dapper parameters.
         /// </summary>
-        public static (string Sql, IDictionary<string, object> Parameters) ConvertPositionalParameters(
-            string sql, object[] args)
+        public static (string Sql, IDictionary<string, object?> Parameters) ConvertPositionalParameters(
+            string sql, object?[]? args)
         {
             if (args == null || args.Length == 0)
-                return (sql, new Dictionary<string, object>());
+                return (sql, new Dictionary<string, object?>());
 
-            var parameters = new Dictionary<string, object>();
+            var parameters = new Dictionary<string, object?>();
             for (int i = 0; i < args.Length; i++)
             {
                 var paramName = $"@p{i}";
@@ -238,10 +238,10 @@ namespace ZeroData.Sql.Sql
         #region Private Helpers
 
         private static string BuildWhereByPrimaryKeys(
-            EntityMapping mapping, object entity, ISqlDialect dialect, out IDictionary<string, object> parameters)
+            EntityMapping mapping, object entity, ISqlDialect dialect, out IDictionary<string, object?> parameters)
         {
             var d = dialect ?? DefaultDialect;
-            parameters = new Dictionary<string, object>();
+            parameters = new Dictionary<string, object?>();
             var clauses = new List<string>();
 
             foreach (var pk in mapping.PrimaryKeys)
@@ -261,7 +261,7 @@ namespace ZeroData.Sql.Sql
         /// </summary>
         private static string ApplyVersionConcurrency(
             EntityMapping mapping, object entity, ISqlDialect d,
-            List<string> setClauses, IDictionary<string, object> allParams, string whereClause)
+            List<string> setClauses, IDictionary<string, object?> allParams, string whereClause)
         {
             if (mapping.VersionColumns == null || mapping.VersionColumns.Count == 0)
                 return whereClause;
@@ -289,10 +289,10 @@ namespace ZeroData.Sql.Sql
                 : whereClause + " AND " + string.Join(" AND ", extra);
         }
 
-        private static IDictionary<string, object> BuildParameters(
+        private static IDictionary<string, object?> BuildParameters(
             IReadOnlyList<ColumnMapping> columns, object entity)
         {
-            var parameters = new Dictionary<string, object>();
+            var parameters = new Dictionary<string, object?>();
             foreach (var col in columns)
             {
                 parameters[$"@{col.ColumnName}"] = col.Property.GetValue(entity);
@@ -306,7 +306,7 @@ namespace ZeroData.Sql.Sql
         /// MySQL: INSERT ... ON DUPLICATE KEY UPDATE. PostgreSQL: INSERT ... ON CONFLICT.
         /// Legacy bool overload — kept for backward compatibility.
         /// </summary>
-        public static (string sql, IDictionary<string, object> parameters)? GenerateUpsert(
+        public static (string sql, IDictionary<string, object?> parameters)? GenerateUpsert(
             EntityMapping mapping, object entity, bool isSqlite = true)
         {
             return GenerateUpsert(mapping, entity, isSqlite ? (ISqlDialect)new SqliteDialect() : new SqlServerDialect());
@@ -315,7 +315,7 @@ namespace ZeroData.Sql.Sql
         /// <summary>
         /// Generates a dialect-specific UPSERT statement.
         /// </summary>
-        public static (string sql, IDictionary<string, object> parameters)? GenerateUpsert(
+        public static (string sql, IDictionary<string, object?> parameters)? GenerateUpsert(
             EntityMapping mapping, object entity, ISqlDialect dialect)
         {
             var d = dialect ?? DefaultDialect;

@@ -8,8 +8,8 @@ are published by pushing a `rfid-v<VersionPrefix>` tag (override with `-p:RfidVe
 
 ## Unreleased
 
-- No changes yet.
 
+- Added `net10.0` target framework.
 ## 3.1.0 — 2026-12-14
 
 - Baseline version aligned with `ZeroPlatform` v3.1.0.

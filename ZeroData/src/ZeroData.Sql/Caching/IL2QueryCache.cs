@@ -18,7 +18,7 @@ namespace ZeroData.Sql.Caching
         /// <summary>
         /// Stores a query result in cache with the specified expiration and associated entity types.
         /// </summary>
-        void Set<T>(string key, T value, TimeSpan duration, IEnumerable<Type> impactedEntityTypes = null);
+        void Set<T>(string key, T value, TimeSpan duration, IEnumerable<Type>? impactedEntityTypes = null);
 
         /// <summary>
         /// Invalidates all cached queries associated with the specified entity type.
@@ -44,9 +44,9 @@ namespace ZeroData.Sql.Caching
     {
         private class CacheEntry
         {
-            public object Value { get; set; }
+            public object? Value { get; set; }
             public DateTime ExpiresAtUtc { get; set; }
-            public List<Type> EntityTypes { get; set; }
+            public List<Type> EntityTypes { get; set; } = null!;
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace ZeroData.Sql.Caching
             {
                 if (DateTime.UtcNow < entry.ExpiresAtUtc)
                 {
-                    value = (T)entry.Value;
+                    value = (T)entry.Value!;
                     return true;
                 }
 
@@ -80,7 +80,7 @@ namespace ZeroData.Sql.Caching
                 _cache.TryRemove(key, out _);
             }
 
-            value = default;
+            value = default!;
             return false;
         }
 
@@ -103,7 +103,7 @@ namespace ZeroData.Sql.Caching
             return pruned;
         }
 
-        public void Set<T>(string key, T value, TimeSpan duration, IEnumerable<Type> impactedEntityTypes = null)
+        public void Set<T>(string key, T value, TimeSpan duration, IEnumerable<Type>? impactedEntityTypes = null)
         {
             if (_cache.Count >= MaxCapacity)
             {
@@ -112,7 +112,7 @@ namespace ZeroData.Sql.Caching
                 // If still exceeding or at capacity, evict earliest expiring entry
                 if (_cache.Count >= MaxCapacity)
                 {
-                    string oldestKey = null;
+                    string? oldestKey = null;
                     DateTime earliest = DateTime.MaxValue;
                     foreach (var kvp in _cache)
                     {
