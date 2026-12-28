@@ -82,8 +82,8 @@ namespace ZeroData.Sql.Tests
 
             using var cts = new CancellationTokenSource();
             cts.Cancel();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await foreach (var _ in connection.QueryStreamAsync<int>("SELECT Id FROM Items", cancellationToken: cts.Token)) { });
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await foreach (var _ in connection.QueryChunksAsync<int>("SELECT Id FROM Items", chunkSize: 2, cancellationToken: cts.Token)) { });
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => { await foreach (var _ in connection.QueryStreamAsync<int>("SELECT Id FROM Items", cancellationToken: cts.Token)) { } });
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => { await foreach (var _ in connection.QueryChunksAsync<int>("SELECT Id FROM Items", chunkSize: 2, cancellationToken: cts.Token)) { } });
         }
     }
 }
