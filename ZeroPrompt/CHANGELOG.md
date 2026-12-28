@@ -8,6 +8,7 @@ are published by pushing a `prompt-v<VersionPrefix>` tag (override with `-p:Prom
 
 ## Unreleased
 
+- Added `net10.0` test target framework.
 - Added `net10.0` target framework and enabled `IsTrimmable` / `IsAotCompatible` on `net8.0+`.
 
 ## 3.1.0 — 2026-12-14

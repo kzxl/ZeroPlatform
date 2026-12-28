@@ -9,6 +9,7 @@ are published by pushing a `zero3d-v<VersionPrefix>` tag (override with `-p:Zero
 ## Unreleased
 
 - Added `net10.0` target framework.
+- Expanded camera, mesh, loader, scene transform, and software rendering edge coverage.
 
 ## 3.1.0 — 2026-12-14
 

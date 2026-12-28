@@ -9,6 +9,7 @@ are published by pushing a `reports-v<VersionPrefix>` tag (override with `-p:Rep
 ## Unreleased
 
 - Added `net10.0` target framework.
+- Added barcode, PDF, HTML, and thermal label edge case coverage.
 
 ## 3.1.0 — 2026-12-14
 

@@ -8,6 +8,7 @@ are published by pushing a `twin3d-v<VersionPrefix>` tag (override with `-p:Twin
 
 ## Unreleased
 
+- Added `net10.0` test target framework.
 - Added `net10.0` target framework and fixed `xUnit2013` warnings in `UrdfAndObbTests.cs`.
 
 ## 3.1.0 — 2026-12-14
