@@ -44,3 +44,13 @@ The compatibility symbols listed below remain available in the 3.x releases. The
 | `VnWordsOptions.UseLe` | `VnWordsOptions.UseSouthernZeroTens` |
 | `VnWordsOptions.UseTu` | `VnWordsOptions.UseTuForFour` |
 | `VietnameseSearchNormalizer` compatibility shim | `ZeroText.Normalization.VietnameseSearchNormalizer` |
+
+## Tier 2 Horizontal Adapter Extraction (v4.0 Plan)
+
+The following cross-subsystem bridge classes remain available without breaking changes in 3.x. In 4.0.0, they are planned to move into optional adapter packages so core subsystem packages do not require horizontal integrations:
+
+- `ZeroStorage.Core.TimeSeries.TimeSeriesDataFrameBridge`
+- `ZeroIoT.Bridges.IotDataFrameBridge`
+- `ZeroIoT.Bridges.IotGorillaTsdbSink`
+
+Consumers that need these integrations should reference the corresponding optional adapter package when upgrading to 4.0.0.

@@ -8,7 +8,9 @@ are published by pushing a `tokenizer-v<VersionPrefix>` tag (override with `-p:T
 
 ## Unreleased
 
-- Added `net10.0` target framework and enabled `IsTrimmable` / `IsAotCompatible` on `net8.0+`.
+- Added `net10.0` test coverage for tokenizer edge cases and token-budget boundaries.
+- Enabled `IsTrimmable` / `IsAotCompatible` on `net8.0+`.
+- Audited `Microsoft.ML.OnnxRuntime 1.19.2`: 0 vulnerable packages.
 
 ## 3.1.0 — 2026-12-14
 

@@ -8,7 +8,7 @@ are published by pushing a `ocr-v<VersionPrefix>` tag (override with `-p:OcrVers
 
 ## Unreleased
 
-- Added `net10.0` / `net10.0-windows10.0.19041.0` target frameworks.
+- Added `net10.0` / `net10.0-windows10.0.19041.0` test target frameworks.
 
 ## 3.1.0 — 2026-12-14
 
