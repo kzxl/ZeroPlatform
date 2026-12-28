@@ -8,8 +8,7 @@ are published by pushing a `bus-v<VersionPrefix>` tag (override with `-p:BusVers
 
 ## Unreleased
 
-
-- Added `net10.0` target framework.
+- Added `net10.0` test coverage for CAN boundaries, CiA 402 transitions, and EtherCAT state handling.
 ## 3.1.0 — 2026-12-14
 
 - Baseline version aligned with `ZeroPlatform` v3.1.0.

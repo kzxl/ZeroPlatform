@@ -8,7 +8,7 @@ are published by pushing a `audiovisual-v<VersionPrefix>` tag (override with `-p
 
 ## Unreleased
 
-- Added `net10.0` target framework.
+- Added `net10.0` test coverage for acoustic silence and signal validation.
 
 ## 3.1.0 — 2026-12-14
 

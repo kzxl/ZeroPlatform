@@ -7,9 +7,7 @@ the single source of truth is `IoTVersion` in `Directory.Build.props`, and relea
 are published by pushing a `iot-v<VersionPrefix>` tag (override with `-p:IoTVersion=X.Y.Z`).
 
 ## Unreleased
-
-
-- Added `net10.0` target framework.
+- Added `net10.0` test target framework.
 ## 3.1.0 — 2026-12-14
 
 - Baseline version aligned with `ZeroPlatform` v3.1.0.

@@ -8,7 +8,7 @@ are published by pushing a `motion-v<VersionPrefix>` tag (override with `-p:Moti
 
 ## Unreleased
 
-- Added `net10.0` target framework.
+- Added `net10.0` test coverage for S-curve limits, kinematics, and malformed URDF input.
 
 ## 3.1.0 — 2026-12-14
 
