@@ -8,6 +8,8 @@ are published by pushing a `documents-v<VersionPrefix>` tag (override with `-p:D
 
 ## Unreleased
 
+- Removed the redundant `System.IO.Compression` package reference for `netstandard2.0` to eliminate NU1510.
+
 - Added `net10.0` target framework.
 
 ## 3.1.0 — 2026-12-14
