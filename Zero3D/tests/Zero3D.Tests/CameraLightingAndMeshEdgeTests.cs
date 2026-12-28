@@ -21,7 +21,7 @@ public class CameraLightingAndMeshEdgeTests
     [Fact] public void OrbitControllerUpdatesCameraPosition() { var o = new OrbitCameraController(Vec3.Zero,10,0,0); var c=new Camera3D(); o.UpdateCamera(c); Assert.Equal(10f,c.Position.Z,2); }
     [Fact] public void OrbitControllerClampsDistance() { var o=new OrbitCameraController(Vec3.Zero,10,0,0); o.Zoom(100000); Assert.True(o.Distance>0); }
     [Fact] public void FlyControllerMovesForward() { var f=new FlyCameraController(Vec3.Zero,0,0); f.Move(1,0,0,0.1f); var c=new Camera3D(); f.UpdateCamera(c); Assert.True(c.Position.Z<0); }
-    [Fact] public void FlyControllerPitchRemainsFinite() { var f=new FlyCameraController(Vec3.Zero,0,0); f.Rotate(0,100000); var c=new Camera3D(); f.UpdateCamera(c); Assert.False(float.IsNaN(c.Target.Y)); }
+    [Fact] public void FlyControllerPitchRemainsFinite() { var f=new FlyCameraController(Vec3.Zero,0,0); f.Look(0,100000); var c=new Camera3D(); f.UpdateCamera(c); Assert.InRange(f.PitchDegrees,-89f,89f); Assert.False(float.IsNaN(c.Target.Y)); }
     [Fact] public void BoxIndicesReferenceVertices() { var m=MeshPrimitives.CreateBox(2,3,4); Assert.Equal(36,m.Indices.Count); Assert.All(m.Indices,i=>Assert.InRange(i,0,m.Vertices.Count-1)); }
     [Fact] public void SphereHasTriangles() { var m=MeshPrimitives.CreateSphere(1,8,6); Assert.True(m.TriangleCount>0); }
     [Fact] public void ObjLoaderReadsTriangle() { var m=ObjLoader.LoadMesh("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3"); Assert.Equal(1,m.TriangleCount); }
