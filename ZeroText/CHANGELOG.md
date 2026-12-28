@@ -8,6 +8,8 @@ are published by pushing a `text-v<VersionPrefix>` tag (override with `-p:TextVe
 
 ## Unreleased
 
+- Added Unicode boundary, normalization, currency wording, fuzzy matching, and Vietnamese master data validation coverage.
+- Added `net10.0` to the test project targets.
 - Moved the `ZeroText` solution folder to Tier 0 (`/00_L0_CoreFoundation/ZeroText/`) in `ZeroPlatform.slnx`.
 - Added `net10.0` target framework.
 - Enabled `IsTrimmable` and `IsAotCompatible` on `net8.0+`.
