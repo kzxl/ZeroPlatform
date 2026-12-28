@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+- Added `CpuFallbackAndDisposalTests` (headless CPU fallback, quantized GEMM, SDPA, disposal) and targeted `ZeroCompute.Tests` at `net10.0`.
 
 - Added `net10.0` target framework.
 ## [1.4.0] - 2026-10-06

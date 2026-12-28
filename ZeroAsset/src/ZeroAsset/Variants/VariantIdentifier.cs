@@ -20,7 +20,7 @@ namespace ZeroAsset.Variants
         {
             if (string.IsNullOrWhiteSpace(path)) return false;
             string? fileNameWithoutExt = Path.GetFileNameWithoutExtension(path);
-            return !string.IsNullOrEmpty(fileNameWithoutExt) && VariantRegex.IsMatch(fileNameWithoutExt);
+            return !string.IsNullOrEmpty(fileNameWithoutExt) && GetVariantIndex(path) > 0;
         }
 
         /// <summary>

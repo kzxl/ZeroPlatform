@@ -8,6 +8,7 @@ are published by pushing a `compression-v<VersionPrefix>` tag (override with `-p
 
 ## Unreleased
 
+- Added `CodecHardeningAndBenchmarkTests` (empty/1-byte round-trips, truncation, `PayloadCrypto` tamper rejection, benchmark smoke run).
 
 - Added `net10.0` target framework.
 ## 3.1.0 — 2026-12-14

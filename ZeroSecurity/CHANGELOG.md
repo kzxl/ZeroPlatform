@@ -8,6 +8,7 @@ are published by pushing a `security-v<VersionPrefix>` tag (override with `-p:Se
 
 ## Unreleased
 
+- Added RFC/NIST cryptographic test vectors and targeted the test project at `net10.0`.
 
 - Added `net10.0` target framework.
 - Enabled `IsTrimmable` and `IsAotCompatible` on `net8.0+`.

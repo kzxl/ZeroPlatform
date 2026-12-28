@@ -8,6 +8,7 @@ are published by pushing a `tensor-v<VersionPrefix>` tag (override with `-p:Tens
 
 ## Unreleased
 
+- Added `NumericalPropertyAndBoundaryTests` and targeted `ZeroTensor.Tests` at `net10.0`.
 
 - Added `net10.0` target framework.
 - Enabled `IsTrimmable` and `IsAotCompatible` on `net8.0+`.
