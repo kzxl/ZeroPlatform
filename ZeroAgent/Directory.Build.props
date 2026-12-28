@@ -5,6 +5,7 @@
     <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">3.1.0.0</AssemblyVersion>
     <FileVersion Condition="'$(FileVersion)' == ''">$(VersionPrefix).0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+    <ZeroUiPackageVersion Condition="'$(ZeroUiPackageVersion)' == ''">3.1.0</ZeroUiPackageVersion>
     <UseLocalZeroPlatform Condition="'$(UseLocalZeroPlatform)' == '' And Exists('$(MSBuildThisFileDirectory)..\ZeroPlatform.slnx')">true</UseLocalZeroPlatform>
     <UseLocalZeroPlatform Condition="'$(UseLocalZeroPlatform)' == ''">false</UseLocalZeroPlatform>
   </PropertyGroup>

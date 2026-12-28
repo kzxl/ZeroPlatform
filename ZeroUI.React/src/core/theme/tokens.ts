@@ -15,6 +15,31 @@ export interface ZeroThemePalette {
   danger: string;
   warning: string;
   radius: number;
+
+  // Wave 2 semantic tokens (parity with ZeroUI.Core.Theme.ZeroTokens).
+  // Declared optional so that existing custom palettes remain source-compatible.
+  bgInput?: string;
+  bgActive?: string;
+  bgDisabled?: string;
+  borderSubtle?: string;
+  borderFocus?: string;
+  secondaryAccent?: string;
+  info?: string;
+  onPrimary?: string;
+  onSuccess?: string;
+  onWarning?: string;
+  onDanger?: string;
+  onInfo?: string;
+  surfaceElevated?: string;
+  focusRing?: string;
+  divider?: string;
+  /** CSS `#RRGGBBAA` form of the ZeroUI.Core ARGB value. */
+  overlayBackdrop?: string;
+  selectionBackground?: string;
+  selectionForeground?: string;
+  scrollThumb?: string;
+  scrollThumbHover?: string;
+  scrollTrack?: string;
 }
 
 export const darkTheme: ZeroThemePalette = {
@@ -34,6 +59,27 @@ export const darkTheme: ZeroThemePalette = {
   danger: '#EF4444',     // Red 500
   warning: '#F59E0B',    // Amber 500
   radius: 6,
+  bgInput: '#1D2034',
+  bgActive: '#32385C',
+  bgDisabled: '#151824',
+  borderSubtle: '#23273C',
+  borderFocus: '#818CF8',
+  secondaryAccent: '#A78BFA',
+  info: '#89DCEB',
+  onPrimary: '#0F172A',
+  onSuccess: '#0F172A',
+  onWarning: '#0F172A',
+  onDanger: '#0F172A',
+  onInfo: '#0F172A',
+  surfaceElevated: '#22253A',
+  focusRing: '#818CF8',
+  divider: '#23273C',
+  overlayBackdrop: '#0B0D1680', // ARGB #800B0D16
+  selectionBackground: '#1E3A8A',
+  selectionForeground: '#FFFFFF',
+  scrollThumb: '#334155',
+  scrollThumbHover: '#64748B',
+  scrollTrack: 'transparent',
 };
 
 export const lightTheme: ZeroThemePalette = {
@@ -53,4 +99,25 @@ export const lightTheme: ZeroThemePalette = {
   danger: '#DC2626',     // Red 600
   warning: '#D97706',    // Amber 600
   radius: 6,
+  bgInput: '#F1F3F9',
+  bgActive: '#D9E2F5',
+  bgDisabled: '#E2E8F0',
+  borderSubtle: '#EAEFF8',
+  borderFocus: '#4F46E5',
+  secondaryAccent: '#7C3AED',
+  info: '#0369A1',
+  onPrimary: '#FFFFFF',
+  onSuccess: '#0F172A',
+  onWarning: '#0F172A',
+  onDanger: '#FFFFFF',
+  onInfo: '#FFFFFF',
+  surfaceElevated: '#FFFFFF',
+  focusRing: '#4F46E5',
+  divider: '#E2E8F0',
+  overlayBackdrop: '#0F172A66', // ARGB #660F172A
+  selectionBackground: '#DBEAFE',
+  selectionForeground: '#1E3A8A',
+  scrollThumb: '#CBD5E1',
+  scrollThumbHover: '#94A3B8',
+  scrollTrack: 'transparent',
 };

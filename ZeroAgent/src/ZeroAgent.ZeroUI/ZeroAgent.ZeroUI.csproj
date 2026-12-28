@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462;net8.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Description>Bidirectional AI seam bridge between ZeroAgent (ILlmClient, ITextEmbedder) and ZeroUI.Core.AiMl.IZeroAiClient, with tool-call extraction, structured JSON output healing, and chunked streaming.</Description>
+    <PackageTags>ai;agent;zeroui;adapter;llm;streaming;structured-output</PackageTags>
+    <Authors>Phong Võ</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ZeroAgent.Core\ZeroAgent.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalZeroPlatform)' == 'true'">
+    <ProjectReference Include="..\..\..\ZeroUI\src\ZeroUI.Core\ZeroUI.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalZeroPlatform)' != 'true'">
+    <PackageReference Include="ZeroUI.Core" Version="$(ZeroUiPackageVersion)" />
+  </ItemGroup>
+</Project>
