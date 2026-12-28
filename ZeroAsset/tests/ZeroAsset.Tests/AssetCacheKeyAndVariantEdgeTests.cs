@@ -47,7 +47,8 @@ namespace ZeroAsset.Tests
             Assert.False(VariantIdentifier.IsVariant("Photo#vc0.jpg"));
             Assert.Equal(0, VariantIdentifier.GetVariantIndex("Photo#vc0.jpg"));
             Assert.True(VariantIdentifier.IsVariant("Photo#VC3.JPG"));
-            Assert.True(VariantIdentifier.IsVariant("archive.final#vc3.raw.jpg"));
+            Assert.True(VariantIdentifier.IsVariant("archive.final.raw#vc3.jpg"));
+            Assert.False(VariantIdentifier.IsVariant("archive.final#vc3.raw.jpg"));
             Assert.True(VariantIdentifier.IsVariant("Photo#vc3"));
             Assert.False(VariantIdentifier.IsVariant("Photo#vc-3.jpg"));
             Assert.Equal("Photo.jpg", VariantIdentifier.BuildVariantPath("Photo.jpg", -3));
