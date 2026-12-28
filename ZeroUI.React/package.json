@@ -5,7 +5,8 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kzxl/ZeroUI.React.git"
+    "url": "https://github.com/kzxl/ZeroPlatform.git",
+    "directory": "ZeroUI.React"
   },
   "main": "./dist/index.umd.js",
   "module": "./dist/index.es.js",
@@ -23,7 +24,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:lib": "vite build --mode lib",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "pack:check": "npm pack --dry-run"
   },
   "dependencies": {
     "react": "^18.3.1",
