@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to `ZeroPipeline` are documented in this file.
 
@@ -7,6 +7,8 @@ the single source of truth is `<VersionPrefix>` in `Directory.Build.props`, and 
 are published by pushing a `pipeline-v<VersionPrefix>` tag (override with `-p:PipelineVersion=X.Y.Z`).
 
 ## Unreleased
+
+- Decomposed `ZeroPipelineStudioControl` into palette, inspector, and execution partial classes.
 
 - Added `net10.0` / `net10.0-windows` target frameworks.
 

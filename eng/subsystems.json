@@ -32,12 +32,14 @@
       "packableProjects": [
         "ZeroAgent/src/ZeroAgent.Core/ZeroAgent.Core.csproj",
         "ZeroAgent/src/ZeroAgent.Dialog/ZeroAgent.Dialog.csproj",
-        "ZeroAgent/src/ZeroAgent.Tools/ZeroAgent.Tools.csproj"
+        "ZeroAgent/src/ZeroAgent.Tools/ZeroAgent.Tools.csproj",
+        "ZeroAgent/src/ZeroAgent.ZeroUI/ZeroAgent.ZeroUI.csproj"
       ],
       "packageIds": [
         "ZeroAgent.Core",
         "ZeroAgent.Dialog",
-        "ZeroAgent.Tools"
+        "ZeroAgent.Tools",
+        "ZeroAgent.ZeroUI"
       ],
       "testProjects": [
         "ZeroAgent/tests/ZeroAgent.Tests/ZeroAgent.Tests.csproj"
@@ -50,6 +52,7 @@
         "prompt",
         "tensor",
         "tokenizer",
+        "ui",
         "vector"
       ]
     },

@@ -8,6 +8,7 @@ are published by pushing a `graphics-v<VersionPrefix>` tag (override with `-p:Gr
 
 ## Unreleased
 
+- Added `net10.0-windows` test target framework.
 - Added `net10.0` / `net10.0-windows` target frameworks across `ZeroGraphics.*`.
 
 ## 3.1.0 — 2026-12-14

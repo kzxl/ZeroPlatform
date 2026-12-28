@@ -3,6 +3,7 @@
     <Project Path="src/ZeroAgent.Core/ZeroAgent.Core.csproj" />
     <Project Path="src/ZeroAgent.Tools/ZeroAgent.Tools.csproj" />
     <Project Path="src/ZeroAgent.Dialog/ZeroAgent.Dialog.csproj" />
+    <Project Path="src/ZeroAgent.ZeroUI/ZeroAgent.ZeroUI.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ZeroAgent.Tests/ZeroAgent.Tests.csproj" />
